@@ -4,8 +4,12 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// The cloud build passes a rising number so each new APK installs over the last one.
+// The cloud build passes the version (.github/scripts/version.sh) and, for a stable release,
+// the Play upload key. A build made anywhere else gets version code 1 and the preview key.
 fun env(name: String, default: String): String = (System.getenv(name) ?: default).trim()
+
+// A file path. Set only by .github/workflows/release.yml, from the secret KHARCHA_KEYSTORE_BASE64.
+val uploadKeystore = env("KHARCHA_KEYSTORE", "")
 
 android {
     namespace = "com.kharcha.app"
@@ -16,14 +20,13 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = env("KHARCHA_VERSION_CODE", "1").toInt()
-        versionName = env("KHARCHA_VERSION_NAME", "0.1.0")
+        versionName = env("KHARCHA_VERSION_NAME", "0.0.0-local")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
-        // A throwaway key that lives in the repo so every preview build has the SAME
-        // signature. That lets a new APK install over the old one without uninstalling.
-        // It is NOT a Play Store key. Create a private one before publishing.
+        // A throwaway key that lives in the repo so every Dev build has the SAME signature.
+        // That lets a new Dev APK install over the old one. It is NOT the Play key.
         create("preview") {
             storeFile = rootProject.file("keystore/kharcha-preview.p12")
             storePassword = "kharchapreview"
@@ -31,16 +34,37 @@ android {
             keyPassword = "kharchapreview"
             storeType = "pkcs12"
         }
+        // The Play upload key. It is never in the repo: the release workflow writes it to a
+        // temporary file and passes the path and passwords in the environment.
+        if (uploadKeystore.isNotEmpty()) {
+            create("upload") {
+                storeFile = file(uploadKeystore)
+                storePassword = env("KHARCHA_STORE_PASSWORD", "")
+                keyAlias = env("KHARCHA_KEY_ALIAS", "")
+                keyPassword = env("KHARCHA_KEY_PASSWORD", "")
+            }
+        }
     }
 
     buildTypes {
+        // Only for the walkthrough robot (app/src/androidTest). Not a channel.
         debug {
             signingConfig = signingConfigs.getByName("preview")
         }
+        // Stable: the app on Google Play, com.kharcha.app. Signed with the upload key when the
+        // release workflow provides it, otherwise with the preview key (never ship that one).
         release {
             // Not shrunk yet: R8 rules get added once the app is tested on real phones.
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("preview")
+        }
+        // Dev: the same code as Stable, as its own app (com.kharcha.app.dev, "Kharcha Dev",
+        // amber icon from app/src/dev/res) so it installs next to Stable.
+        create("dev") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".dev"
             signingConfig = signingConfigs.getByName("preview")
+            matchingFallbacks += "release"
         }
     }
 
