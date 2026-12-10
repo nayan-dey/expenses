@@ -30,7 +30,7 @@ class WalkthroughTest {
     private val device: UiDevice = UiDevice.getInstance(instrumentation)
     private val dir = "/sdcard/Download/kharcha-shots"
     private val report = StringBuilder()
-    private val app = "com.kharcha.app"
+    private val app: String = instrumentation.targetContext.packageName
 
     private fun log(line: String) {
         Log.i("KHARCHA", line)

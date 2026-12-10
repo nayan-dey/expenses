@@ -12,7 +12,7 @@ Both install side by side on one phone. Each keeps its own data.
 |---|---|---|
 | Name on the phone | Kharcha Dev | Kharcha |
 | Default icon | amber | iris (blue-violet) |
-| App id | `com.kharcha.app.dev` | `com.kharcha.app` |
+| App id | `com.yumelabs.kharcha.dev` | `com.yumelabs.kharcha` |
 | Signed with | the preview key in the repo | the Play upload key |
 | Built | on every merge to `main` that changes the app | when a tag `vX.Y.Z` is pushed |
 | Download | [`dev` release](https://github.com/nayan-dey/expenses/releases/tag/dev): `kharcha-dev.apk` | [latest release](https://github.com/nayan-dey/expenses/releases/latest): `kharcha-vX.Y.Z.apk` and `kharcha-vX.Y.Z.aab` |
@@ -28,10 +28,9 @@ has the data: **Settings → Backup → Back up now** (the file lands in Downloa
 
 **The old "Kharcha preview" app** (builds 0.1.x, from the retired
 [`preview` release](https://github.com/nayan-dey/expenses/releases/tag/preview)) has the id
-`com.kharcha.app` and is signed with the preview key. Android will not let the Stable app replace
-it, because the key differs. Before installing Stable on that phone: back up in the old app,
-uninstall it, install Stable, restore. Kharcha Dev has a different id, so it installs next to the
-old app without touching it.
+`com.kharcha.app`. That id turned out to be taken on Google Play by another developer, so Stable
+and Dev use `com.yumelabs.kharcha`. The old app therefore stays on the phone as a separate, third app
+and gets no more updates. Back up in it, restore in Stable, then uninstall the old one.
 
 ## How a change moves
 
@@ -126,8 +125,9 @@ Google does not let a robot create an app or make its first upload.
    manage the app signing key (Play App Signing). Upload `kharcha-vX.Y.Z.aab` from the
    [latest release](https://github.com/nayan-dey/expenses/releases/latest). Add yourself as a tester
    under **Testers**, save, **Review release**, **Start roll-out**.
-   - If Play Console says the package name `com.kharcha.app` is already used, another developer
-     holds it. Stop and tell the developer: the id must change before anything is uploaded.
+   - On **Create app** type the package name `com.yumelabs.kharcha` if Play Console asks for it. If it
+     says that name is already used, stop and tell the developer: the id must change before
+     anything is uploaded.
 5. Check the key: **Test and release → App integrity → Play app signing → Settings → Upload key
    certificate**. Its SHA-256 must be the fingerprint in Step 1.
 
