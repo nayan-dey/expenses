@@ -152,8 +152,10 @@ every button having been pressed. Nothing has been tried on a real phone by an a
 
 Do not reopen these unless the owner does.
 
-- **The app is Kharcha, `com.kharcha.app`, published on Google Play by Yume Labs** (confirmed
-  2026-12-11). The id can never change once the first build is uploaded.
+- **The app is Kharcha, app id `com.yumelabs.kharcha`, published on Google Play by Yume Labs**
+  (2026-12-11). `com.kharcha.app` was the first choice but Play Console refused it as already in
+  use. The id can never change once the first build is uploaded. The code's package stays
+  `com.kharcha.app`: do not rename it.
 - **Two channels, Dev and Stable, and pull requests only**, modelled on the owner's Nindo 2.0
   repo. No Nightly channel.
 - **Private repo.**
@@ -267,7 +269,7 @@ Rules:
 
 ## 6. Architecture
 
-One Gradle project at the repo root, single `app` module, package and app id `com.kharcha.app`.
+One Gradle project at the repo root, single `app` module, package `com.kharcha.app`, app id `com.yumelabs.kharcha` (they differ on purpose, see section 4).
 
 - **Stack**: Kotlin, Jetpack Compose, Navigation 3, kotlinx.serialization (JSON), coroutines
   and Flow, Material 3 `1.5.0-rc01`. Versions are in `gradle/libs.versions.toml`.
@@ -412,8 +414,8 @@ Pictures are JPEG files in `images/` beside them.
 
   | Channel | Build type | App id | Name | Signed with | Built |
   |---|---|---|---|---|---|
-  | Dev | `dev` (a copy of `release`) | `com.kharcha.app.dev` | Kharcha Dev, amber icon (`app/src/dev/res`) | preview key | every merge to `main` that changes the app |
-  | Stable | `release` | `com.kharcha.app` | Kharcha | Play upload key | a tag `vX.Y.Z` |
+  | Dev | `dev` (a copy of `release`) | `com.yumelabs.kharcha.dev` | Kharcha Dev, amber icon (`app/src/dev/res`) | preview key | every merge to `main` that changes the app |
+  | Stable | `release` | `com.yumelabs.kharcha` | Kharcha | Play upload key | a tag `vX.Y.Z` |
 
   The `debug` build type is only for the walkthrough robot. It is not a channel.
 - **Workflows** (every action is pinned to a commit):
@@ -437,7 +439,7 @@ Pictures are JPEG files in `images/` beside them.
 - **`docs/PLAY_LISTING.md` must stay true.** A new permission, or anything sent off the phone,
   changes the data safety answers and the privacy policy: fix them in the same change.
 - The old rolling `preview` release (builds 0.1.x, id `com.kharcha.app`, preview key) is retired.
-  A Stable build cannot install over it (different key): back up, uninstall, install, restore.
+  It is a different app to Android than Stable (different id): back up there, restore in Stable.
 - Before any APK is built, the workflow runs the plain tests in `app/src/test`
   (`./gradlew :app:testDebugUnitTest`): old backups must open and the split sums must be right.
   If one fails, nothing is published. Fix the code, not the saved backup.
@@ -528,4 +530,6 @@ Newest first. One line per change to this file.
   widgets, reminders, insights, streak, goals, auto-export) recorded as planned.
 - 2026-12-11: Dev and Stable channels, pull-request workflow, release workflow with Play upload,
   private upload key, `CONTRIBUTING.md`, `docs/RELEASE.md`, `docs/PLAY_LISTING.md`. Repo made
-  private. Owner confirmed the name Kharcha and the id `com.kharcha.app` for Google Play (Yume Labs).
+  private. Name Kharcha, Google Play account Yume Labs.
+- 2026-12-11: app id changed to `com.yumelabs.kharcha` (Play refused `com.kharcha.app`); the release
+  `v1.0.0` built with the old id was deleted and cut again.

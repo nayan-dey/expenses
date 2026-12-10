@@ -1,6 +1,6 @@
 # Google Play listing: the answers
 
-What to type in Play Console for Kharcha (`com.kharcha.app`). Each answer was checked against the
+What to type in Play Console for Kharcha (`com.yumelabs.kharcha`). Each answer was checked against the
 code on 2026-12-11. If the app starts doing something new (a new permission, anything sent off the
 phone), fix the answer here and in Play Console in the same change.
 

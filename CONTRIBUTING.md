@@ -36,8 +36,8 @@ They install next to each other on one phone and keep separate data.
 
 | Channel | What it is | Signed with | Download |
 |---|---|---|---|
-| **Dev** ("Kharcha Dev", amber icon, `com.kharcha.app.dev`) | The newest `main`, rebuilt on every merge that changes the app | the preview key in the repo | [`dev` release](https://github.com/nayan-dey/expenses/releases/tag/dev) |
-| **Stable** ("Kharcha", `com.kharcha.app`) | A release the owner chose; the build that goes to Google Play | the Play upload key (a GitHub secret) | [latest release](https://github.com/nayan-dey/expenses/releases/latest) |
+| **Dev** ("Kharcha Dev", amber icon, `com.yumelabs.kharcha.dev`) | The newest `main`, rebuilt on every merge that changes the app | the preview key in the repo | [`dev` release](https://github.com/nayan-dey/expenses/releases/tag/dev) |
+| **Stable** ("Kharcha", `com.yumelabs.kharcha`) | A release the owner chose; the build that goes to Google Play | the Play upload key (a GitHub secret) | [latest release](https://github.com/nayan-dey/expenses/releases/latest) |
 
 The repo is private: sign in to GitHub to download. `docs/RELEASE.md` has the details.
 

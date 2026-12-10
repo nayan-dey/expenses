@@ -16,7 +16,9 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.kharcha.app"
+        // The id on Google Play. The code's package (namespace, above) stays com.kharcha.app:
+        // that id was already taken on Play, and the two do not have to match.
+        applicationId = "com.yumelabs.kharcha"
         minSdk = 26
         targetSdk = 36
         versionCode = env("KHARCHA_VERSION_CODE", "1").toInt()
@@ -51,14 +53,14 @@ android {
         debug {
             signingConfig = signingConfigs.getByName("preview")
         }
-        // Stable: the app on Google Play, com.kharcha.app. Signed with the upload key when the
+        // Stable: the app on Google Play, com.yumelabs.kharcha. Signed with the upload key when the
         // release workflow provides it, otherwise with the preview key (never ship that one).
         release {
             // Not shrunk yet: R8 rules get added once the app is tested on real phones.
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("preview")
         }
-        // Dev: the same code as Stable, as its own app (com.kharcha.app.dev, "Kharcha Dev",
+        // Dev: the same code as Stable, as its own app (com.yumelabs.kharcha.dev, "Kharcha Dev",
         // amber icon from app/src/dev/res) so it installs next to Stable.
         create("dev") {
             initWith(getByName("release"))
