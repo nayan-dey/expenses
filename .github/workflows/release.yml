@@ -1,0 +1,202 @@
+name: Release
+
+# Stable channel. Starts when a tag like v1.0.1 is pushed (only on the owner's say-so, see
+# AGENTS.md), or by hand for a tag that already exists.
+#   1. Refuses a tag whose commit is not on main, and a run without the Play upload key.
+#   2. Runs the tests, then builds the release APK and AAB, signed with the Play upload key.
+#   3. Makes the GitHub release "Kharcha vX.Y.Z" as a draft, attaches the two files, and only
+#      then publishes it and marks it latest. A run that fails half way leaves a draft.
+#   4. If the secret PLAY_SERVICE_ACCOUNT_JSON is saved, uploads the AAB to a Google Play
+#      track (internal by default). Without it, nothing goes to Play.
+# docs/RELEASE.md is the owner's guide to all of this.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "An existing stable tag, for example v1.0.1"
+        type: string
+        required: true
+      track:
+        description: "Google Play track (alpha = closed testing, beta = open testing)"
+        type: choice
+        default: internal
+        options:
+          - internal
+          - alpha
+          - beta
+          - production
+
+# contents: write is needed to create the GitHub release. Nothing else is granted.
+permissions:
+  contents: write
+
+# One release at a time, and a run that has started is allowed to finish:
+# cancelling in the middle of an upload to Play is worse than waiting.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish Stable
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      PLAY_TRACK: ${{ inputs.track || 'internal' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          fetch-depth: 0 # the version code counts commits, and main is needed for the check below
+          persist-credentials: false
+
+      - name: Set version
+        run: .github/scripts/version.sh stable "$TAG"
+
+      # A stable release is always a commit that went through a pull request into main.
+      - name: Refuse a tag that is not on main
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::${TAG} points at $(git rev-parse --short HEAD), which is not on main. Tag a commit of main."
+            exit 1
+          fi
+
+      # Secrets cannot be used in an `if:`, so this step turns "is it set?" into plain
+      # true/false outputs. It only tests for emptiness and never prints a value.
+      - name: See which secrets are set
+        id: have
+        env:
+          KEYSTORE: ${{ secrets.KHARCHA_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.KHARCHA_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KHARCHA_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KHARCHA_KEY_PASSWORD }}
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          missing=""
+          for name in KEYSTORE STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [ -n "${!name}" ] || missing="$missing KHARCHA_${name}"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::A stable release must be signed with the Play upload key, and these secrets are empty:${missing} (the keystore one is KHARCHA_KEYSTORE_BASE64). See docs/RELEASE.md."
+            exit 1
+          fi
+          if [ -n "$PLAY_JSON" ]; then echo "play=true" >> "$GITHUB_OUTPUT"; else echo "play=false" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      # The keystore is stored as base64 text. Turn it back into a file outside the checkout,
+      # check that the password and alias open it, and note the certificate fingerprint
+      # (public information: it is the one Play Console shows as the upload key certificate).
+      - name: Unpack the upload keystore
+        id: keys
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KHARCHA_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.KHARCHA_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KHARCHA_KEY_ALIAS }}
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/keys"
+          file="$RUNNER_TEMP/keys/kharcha-upload.p12"
+          if ! printf '%s' "$KEYSTORE_BASE64" | base64 --decode --ignore-garbage > "$file" || [ ! -s "$file" ]; then
+            echo "::error::KHARCHA_KEYSTORE_BASE64 is not valid base64. Make it again as docs/RELEASE.md describes."
+            exit 1
+          fi
+          if ! listing=$(keytool -list -v -keystore "$file" -storepass:env STORE_PASSWORD -alias "$KEY_ALIAS" 2>/dev/null); then
+            echo "::error::The keystore did not open. Check KHARCHA_STORE_PASSWORD and KHARCHA_KEY_ALIAS against the keystore."
+            exit 1
+          fi
+          echo "sha256=$(printf '%s\n' "$listing" | sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1)" >> "$GITHUB_OUTPUT"
+          echo "KHARCHA_KEYSTORE=$file" >> "$GITHUB_ENV"
+
+      - name: Check that old backups still open
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
+      # app/build.gradle.kts signs the release build with the upload key because
+      # KHARCHA_KEYSTORE (set just above) points at a file.
+      - name: Build
+        env:
+          KHARCHA_STORE_PASSWORD: ${{ secrets.KHARCHA_STORE_PASSWORD }}
+          KHARCHA_KEY_ALIAS: ${{ secrets.KHARCHA_KEY_ALIAS }}
+          KHARCHA_KEY_PASSWORD: ${{ secrets.KHARCHA_KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease :app:bundleRelease --stacktrace
+
+      - name: Remove the keystore
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"
+
+      - name: Collect files
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk "out/kharcha-${TAG}.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "out/kharcha-${TAG}.aab"
+          ls -la out
+
+      # Draft first, files next, public last: nobody ever sees a release with files missing.
+      # The notes list the pull requests merged since the stable tag before this one.
+      - name: Publish the GitHub release
+        run: |
+          state=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          if [ "$state" = none ]; then
+            previous=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname --merged HEAD | grep -vxF "$TAG" | head -n 1 || true)
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+              --title "Kharcha ${TAG}" --generate-notes ${previous:+--notes-start-tag "$previous"}
+          fi
+          gh release upload "$TAG" out/* --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease=false --latest
+
+      # continue-on-error keeps the summary below running; the last step of the job turns a
+      # failed upload back into a failed run.
+      # Pinned to the commit of release v1.1.5, so a changed tag cannot swap the code.
+      - name: Upload to Google Play
+        id: play
+        if: steps.have.outputs.play == 'true'
+        continue-on-error: true
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.kharcha.app
+          releaseFiles: out/kharcha-${{ env.TAG }}.aab
+          tracks: ${{ env.PLAY_TRACK }}
+          status: completed
+          releaseName: ${{ env.KHARCHA_VERSION_NAME }}
+
+      - name: Write summary
+        if: always()
+        env:
+          HAVE_PLAY: ${{ steps.have.outputs.play }}
+          SHA256: ${{ steps.keys.outputs.sha256 }}
+          UPLOAD: ${{ steps.play.outcome }}
+        run: |
+          if [ "$HAVE_PLAY" = false ]; then play="not uploaded: no Play service account (secret PLAY_SERVICE_ACCOUNT_JSON)"
+          elif [ "$HAVE_PLAY" != true ]; then play="not uploaded: the run stopped before this was decided"
+          else
+            case "$UPLOAD" in
+              success) play="uploaded to the \`${PLAY_TRACK}\` track" ;;
+              failure) play="**UPLOAD FAILED** (track \`${PLAY_TRACK}\`): open the upload step's log for Google's reason" ;;
+              *) play="not uploaded: the run stopped before the upload step" ;;
+            esac
+          fi
+          {
+            echo "## Kharcha ${TAG}"
+            echo
+            echo "- Version: ${KHARCHA_VERSION_NAME:-unknown} (version code ${KHARCHA_VERSION_CODE:-unknown})"
+            echo "- Upload key SHA-256: ${SHA256:-not read}"
+            echo "- Google Play: ${play}"
+            echo "- Files: [release ${TAG}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${TAG})"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail the run if the Play upload failed
+        if: steps.play.outcome == 'failure'
+        run: |
+          echo "::error::The upload to Google Play failed. The GitHub release is published; see the upload step's log."
+          exit 1

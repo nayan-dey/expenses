@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Dev channel shows its own name so it cannot be mistaken for the Play app. -->
+<resources>
+    <string name="app_name">Kharcha Dev</string>
+</resources>

@@ -7,12 +7,16 @@ Built with Kotlin, Jetpack Compose and Material 3 Expressive.
 
 ## Get the app
 
-Download the latest build on an Android phone and open the file to install it:
+The repo is private, so sign in to GitHub first.
 
-https://github.com/nayan-dey/expenses/releases/download/preview/kharcha-preview.apk
+- **Kharcha Dev** (the newest code, amber icon):
+  https://github.com/nayan-dey/expenses/releases/download/dev/kharcha-dev.apk
+- **Kharcha** (stable, the build that goes to Google Play):
+  https://github.com/nayan-dey/expenses/releases/latest
 
-Android will ask you to allow installing from your browser the first time. Newer builds install
-over older ones and keep your data.
+The two install next to each other and keep separate data. To move data from one to the other,
+use **Settings → Backup → Back up now**, then **Restore** in the other app.
+[`docs/RELEASE.md`](docs/RELEASE.md) explains the channels, releases and Google Play.
 
 ## What it does
 
@@ -44,7 +48,9 @@ over older ones and keep your data.
 ## For developers and AI agents
 
 Read [`AGENTS.md`](AGENTS.md). It explains the architecture, the folders, the data rules, the
-design system and how to build. Builds run on GitHub Actions; nothing needs to be installed.
+design system and how to build. [`CONTRIBUTING.md`](CONTRIBUTING.md) is how a change gets in:
+branch, pull request, green Check, squash merge. Builds run on GitHub Actions; nothing needs to be
+installed.
 
 ## Credits
 

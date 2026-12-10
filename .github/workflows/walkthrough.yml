@@ -2,12 +2,17 @@ name: Walkthrough screenshots
 
 # Boots an Android emulator in the cloud, runs the robot user in
 # app/src/androidTest (WalkthroughTest), and uploads a screenshot of every screen.
-# Start it by hand from the Actions tab, or push a commit whose message contains [shots].
+# Start it by hand from the Actions tab (any branch), or put [shots] in the title or body of
+# a pull request: the squash commit on main then carries it. It takes about half an hour of
+# the private repo's monthly build minutes, so run it when screens changed, not every time.
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   walkthrough:
@@ -15,14 +20,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       - name: Enable KVM (hardware acceleration for the emulator)
         run: |
@@ -50,7 +57,7 @@ jobs:
             adb pull /sdcard/Download/kharcha-shots shots || true
             ls -la shots shots/kharcha-shots || true
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: kharcha-walkthrough

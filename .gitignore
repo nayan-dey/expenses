@@ -10,3 +10,11 @@ local.properties
 
 # OS
 .DS_Store
+
+# Signing keys. The only key in the repo is keystore/kharcha-preview.p12 (Dev builds).
+# The Play upload key lives in GitHub secrets and must never be committed.
+*.jks
+*.keystore
+*.p12
+!keystore/kharcha-preview.p12
+out/

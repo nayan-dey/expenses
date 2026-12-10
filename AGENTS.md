@@ -3,8 +3,39 @@
 This is the single source of truth about this repo for any AI agent or new contributor.
 `CLAUDE.md` only imports this file, so edit this one.
 
-Last verified: 2026-11-14, against `main` after the second batch of features (friends, insights,
-habit, reminders, widgets, look options).
+Last verified: 2026-12-11. The app's screens were last walked through on 2026-11-17 (the build before
+0.1.13; 0.1.13 itself was never walked through). The channels, the workflows and the Play setup of 2026-12-11 were checked by the cloud
+build only: nobody has installed a Dev or Stable build on a phone yet, and nothing is on Google
+Play yet.
+
+## Working rules (AI agents: read this first)
+
+These are rules, not advice. `CONTRIBUTING.md` says the same for people; `docs/RELEASE.md` has the
+channels. GitHub does **not** enforce them: a ruleset on `main` needs GitHub Pro for a private
+repo, so a direct or forced push to `main` would go through. Only squash merging and deleting the
+merged branch are set in the repo settings. The rules hold because you follow them.
+
+1. **Branch and pull request for every change. Never push to `main`, never rewrite it.** Branch
+   from an up-to-date `main` as `feat/…`, `fix/…`, `chore/…` or `docs/…`.
+2. **One problem per pull request.** A second problem you notice gets its own branch.
+3. **Title and body.** The title is a conventional commit in plain language, e.g.
+   `fix(friends): a typed split keeps the last rupee` (scopes: `items`, `sheets`, `friends`,
+   `habit`, `widgets`, `home`, `settings`, `data`, `ci`, `docs`). The body follows
+   `.github/pull_request_template.md`: Problem, Change, Verification (what was actually run;
+   "tests pass" alone is not enough; say what was not checked), Risk.
+4. **Merge it yourself.** Wait for the `Check` status to be green, then squash merge and delete the
+   branch (`gh pr merge --squash --delete-branch`). No approval is needed. If `Check` is red, fix
+   it on the same branch; never bypass it.
+5. **Never compile on the owner's laptop** (no JDK, no Android SDK, by the owner's rule). The
+   cloud build is the compiler: push the branch and read the `Check`.
+6. **A change to anything on screen gets one walkthrough run** (section 8) and says in the pull
+   request which steps were seen.
+7. **Never commit plans, research notes or scratch files.** Docs are for decisions and traps only.
+8. **Stable tags (`vX.Y.Z`) and anything sent to Google Play happen only on the owner's explicit
+   instruction**, each time.
+9. **Secrets never go in the repo or in anything you print**: not in code, commits, pull requests
+   or logs. The Play upload key is a GitHub secret; the only key in the repo is the preview key.
+10. **Never commit the owner's screenshots, exports or real data**, private repo or not.
 
 ## 1. Keep this file true
 
@@ -55,7 +86,7 @@ case, but every currency works.
 
 ## 3. Where things stand
 
-One branch, `main`, in `nayan-dey/expenses` (a **public** repo). The working copy is at
+Main branch `main`, in `nayan-dey/expenses` (a **private** repo since 2026-12-11; changes arrive by pull request). The working copy is at
 `~/Documents/safaguardd/nayan-reverse-eng-apps/kharcha`.
 
 "Written" means the code exists and compiled. "Seen" means its screens were seen in walkthrough
@@ -121,6 +152,11 @@ every button having been pressed. Nothing has been tried on a real phone by an a
 
 Do not reopen these unless the owner does.
 
+- **The app is Kharcha, `com.kharcha.app`, published on Google Play by Yume Labs** (confirmed
+  2026-12-11). The id can never change once the first build is uploaded.
+- **Two channels, Dev and Stable, and pull requests only**, modelled on the owner's Nindo 2.0
+  repo. No Nightly channel.
+- **Private repo.**
 - **Native Android**: Kotlin and Jetpack Compose.
 - **Material 3 Expressive**, using Google's real components. Never hand-draw a control that
   Material already provides. The look should be as good as the sibling apps Kerb and Galla.
@@ -372,15 +408,43 @@ Pictures are JPEG files in `images/` beside them.
 ## 8. Build and test
 
 - **Never try to compile locally.** The owner's machine has no JDK or Android SDK.
-- Push to `main` on `nayan-dey/expenses`. `.github/workflows/android.yml` builds the release
-  APK and publishes it to the rolling `preview` release:
-  https://github.com/nayan-dey/expenses/releases/download/preview/kharcha-preview.apk
-- Pushes that change only `.md` files do not start a build.
-- Before the APK is built, the same workflow runs the plain tests in `app/src/test`
+- **Two channels** (`docs/RELEASE.md` is the owner's guide; keep it in step with the workflows):
+
+  | Channel | Build type | App id | Name | Signed with | Built |
+  |---|---|---|---|---|---|
+  | Dev | `dev` (a copy of `release`) | `com.kharcha.app.dev` | Kharcha Dev, amber icon (`app/src/dev/res`) | preview key | every merge to `main` that changes the app |
+  | Stable | `release` | `com.kharcha.app` | Kharcha | Play upload key | a tag `vX.Y.Z` |
+
+  The `debug` build type is only for the walkthrough robot. It is not a channel.
+- **Workflows** (every action is pinned to a commit):
+  - `ci.yml`, on every pull request and push to `main`: runs the tests and `:app:assembleDev`
+    when anything but docs changed; `Check` is the one status to wait for; on `main` the APK
+    replaces the rolling `dev` release
+    (https://github.com/nayan-dey/expenses/releases/download/dev/kharcha-dev.apk, sign-in needed).
+  - `release.yml`, on a tag `vX.Y.Z` (or by hand for an existing tag, with a Play track): refuses
+    a commit that is not on `main` and a run without the four `KHARCHA_*` keystore secrets; runs
+    the tests; builds the APK and AAB; makes the GitHub release `Kharcha vX.Y.Z` as a draft and
+    publishes it once the files are attached; uploads the AAB to Play with
+    `r0adkll/upload-google-play` only if `PLAY_SERVICE_ACCOUNT_JSON` is set.
+  - `walkthrough.yml`: see below.
+- **Versions** come from `.github/scripts/version.sh`: code `1000 + commits on main`, name from the
+  tag (Stable) or `next patch-dev.<commit>` (Dev). A stable tag must be on a newer commit than the
+  one before it, or Play refuses the code.
+- **Where Play stands** (2026-12-11): the upload key exists and its four secrets are saved.
+  `PLAY_SERVICE_ACCOUNT_JSON` is not saved. The app is **not created in Play Console yet**: the
+  owner does that and the first upload by hand (`docs/RELEASE.md`, Step 2; answers in
+  `docs/PLAY_LISTING.md`). No privacy policy page, store pictures or screenshots exist yet.
+- **`docs/PLAY_LISTING.md` must stay true.** A new permission, or anything sent off the phone,
+  changes the data safety answers and the privacy policy: fix them in the same change.
+- The old rolling `preview` release (builds 0.1.x, id `com.kharcha.app`, preview key) is retired.
+  A Stable build cannot install over it (different key): back up, uninstall, install, restore.
+- Before any APK is built, the workflow runs the plain tests in `app/src/test`
   (`./gradlew :app:testDebugUnitTest`): old backups must open and the split sums must be right.
-  If one fails, no APK is published. Fix the code, not the saved backup.
-- To see the screens, push a commit whose message contains `[shots]`.
-  `.github/workflows/walkthrough.yml` runs `app/src/androidTest/.../WalkthroughTest.kt` on a
+  If one fails, nothing is published. Fix the code, not the saved backup.
+- To see the screens, start the walkthrough by hand on your branch
+  (`gh workflow run walkthrough.yml --ref <branch>`), or put `[shots]` in the pull request's title
+  or body so the squash commit carries it. It costs about half an hour of the private repo's
+  monthly build minutes. `.github/workflows/walkthrough.yml` runs `app/src/androidTest/.../WalkthroughTest.kt` on a
   cloud emulator and uploads screenshots as the `kharcha-walkthrough` artifact
   (`gh run download <run id> -R nayan-dey/expenses`).
 - The walkthrough uses UI Automator (tap by on-screen text). Do not wait for the app to go
@@ -392,9 +456,9 @@ Pictures are JPEG files in `images/` beside them.
   instead of showing its unlock sheet (this crashed the app once). `Biometrics.ask` can no
   longer crash: every failure ends in `onResult(false)` or `onBroken`.
 - A build that compiles is not a screen that works. Say which screens were actually seen.
-- The signing key in `keystore/` is a throwaway so preview builds install over each other. It
-  is public, like the repo, and is not a Play Store key.
-- Do not commit screenshots or exports of the owner's real data: the repo is public.
+- The signing key in `keystore/` is a throwaway so Dev builds install over each other. Its
+  password is in the build file, the repo was public until 2026-12-11, and it is not a Play key.
+- Do not commit screenshots or exports of the owner's real data.
 
 ## 9. The iOS app, as a reference (behaviour only)
 
@@ -419,8 +483,10 @@ instead of a bottom search bar; budgets, an all-sheets total, a trash for items,
 
 Remove each one when it is answered, and record the answer in the right section.
 
-1. **App name and app ID.** "Kharcha" and `com.kharcha.app` were chosen by the agent. Changing
-   the app ID later makes it a different app on the phone, so settle it before real use.
+1. **Google Play listing.** Before the app can be created in Play Console the owner must choose:
+   a public web address for the privacy policy (text in `docs/PLAY_LISTING.md`; this repo is
+   private, so it cannot host the page), the support email shown on the listing, and the store
+   pictures (512 icon, 1024 × 500 feature graphic, phone screenshots), which are not made yet.
 2. **Receipt scanning.** Not built: the usual on-device library (Google ML Kit) sends usage
    statistics to Google, which breaks the "nothing leaves the phone" rule. Decide whether that
    trade is acceptable or whether to go without.
@@ -460,3 +526,6 @@ Newest first. One line per change to this file.
   tree, goals, reminder, automatic backup, widgets, look options. Sections 3 to 7 and 10 updated.
 - 2026-11-14: File created with the first version of the app. Second batch of features (friends,
   widgets, reminders, insights, streak, goals, auto-export) recorded as planned.
+- 2026-12-11: Dev and Stable channels, pull-request workflow, release workflow with Play upload,
+  private upload key, `CONTRIBUTING.md`, `docs/RELEASE.md`, `docs/PLAY_LISTING.md`. Repo made
+  private. Owner confirmed the name Kharcha and the id `com.kharcha.app` for Google Play (Yume Labs).
