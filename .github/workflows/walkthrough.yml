@@ -4,7 +4,7 @@ name: Walkthrough screenshots
 # app/src/androidTest (WalkthroughTest), and uploads a screenshot of every screen.
 # Start it by hand from the Actions tab (any branch), or put [shots] in the title or body of
 # a pull request: the squash commit on main then carries it. It takes about half an hour of
-# the private repo's monthly build minutes, so run it when screens changed, not every time.
+# build time, so run it when screens changed, not every time.
 
 on:
   workflow_dispatch:

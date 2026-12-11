@@ -11,8 +11,8 @@ Play yet.
 ## Working rules (AI agents: read this first)
 
 These are rules, not advice. `CONTRIBUTING.md` says the same for people; `docs/RELEASE.md` has the
-channels. GitHub does **not** enforce them: a ruleset on `main` needs GitHub Pro for a private
-repo, so a direct or forced push to `main` would go through. Only squash merging and deleting the
+channels. GitHub does **not** enforce them: no ruleset is set on `main`, so a direct or forced push to
+`main` would go through. Only squash merging and deleting the
 merged branch are set in the repo settings. The rules hold because you follow them.
 
 1. **Branch and pull request for every change. Never push to `main`, never rewrite it.** Branch
@@ -35,7 +35,7 @@ merged branch are set in the repo settings. The rules hold because you follow th
    instruction**, each time.
 9. **Secrets never go in the repo or in anything you print**: not in code, commits, pull requests
    or logs. The Play upload key is a GitHub secret; the only key in the repo is the preview key.
-10. **Never commit the owner's screenshots, exports or real data**, private repo or not.
+10. **Never commit the owner's screenshots, exports or real data.** The repo is public.
 
 ## 1. Keep this file true
 
@@ -86,7 +86,7 @@ case, but every currency works.
 
 ## 3. Where things stand
 
-Main branch `main`, in `nayan-dey/expenses` (a **private** repo since 2026-12-11; changes arrive by pull request). The working copy is at
+Main branch `main`, in `nayan-dey/expenses` (a **public** repo; changes arrive by pull request). The working copy is at
 `~/Documents/safaguardd/nayan-reverse-eng-apps/kharcha`.
 
 "Written" means the code exists and compiled. "Seen" means its screens were seen in walkthrough
@@ -158,7 +158,10 @@ Do not reopen these unless the owner does.
   `com.kharcha.app`: do not rename it.
 - **Two channels, Dev and Stable, and pull requests only**, modelled on the owner's Nindo 2.0
   repo. No Nightly channel.
-- **Private repo.**
+- **Public repo** (made public again on 2026-12-11 so anybody can download the APK from the
+  releases). The download link used in adverts is
+  https://github.com/nayan-dey/expenses/releases/latest/download/kharcha.apk: the release workflow attaches
+  `kharcha.apk` to every stable release, so never rename that file.
 - **Native Android**: Kotlin and Jetpack Compose.
 - **Material 3 Expressive**, using Google's real components. Never hand-draw a control that
   Material already provides. The look should be as good as the sibling apps Kerb and Galla.
@@ -422,7 +425,7 @@ Pictures are JPEG files in `images/` beside them.
   - `ci.yml`, on every pull request and push to `main`: runs the tests and `:app:assembleDev`
     when anything but docs changed; `Check` is the one status to wait for; on `main` the APK
     replaces the rolling `dev` release
-    (https://github.com/nayan-dey/expenses/releases/download/dev/kharcha-dev.apk, sign-in needed).
+    (https://github.com/nayan-dey/expenses/releases/download/dev/kharcha-dev.apk).
   - `release.yml`, on a tag `vX.Y.Z` (or by hand for an existing tag, with a Play track): refuses
     a commit that is not on `main` and a run without the four `KHARCHA_*` keystore secrets; runs
     the tests; builds the APK and AAB; makes the GitHub release `Kharcha vX.Y.Z` as a draft and
@@ -445,8 +448,7 @@ Pictures are JPEG files in `images/` beside them.
   If one fails, nothing is published. Fix the code, not the saved backup.
 - To see the screens, start the walkthrough by hand on your branch
   (`gh workflow run walkthrough.yml --ref <branch>`), or put `[shots]` in the pull request's title
-  or body so the squash commit carries it. It costs about half an hour of the private repo's
-  monthly build minutes. `.github/workflows/walkthrough.yml` runs `app/src/androidTest/.../WalkthroughTest.kt` on a
+  or body so the squash commit carries it. It takes about half an hour. `.github/workflows/walkthrough.yml` runs `app/src/androidTest/.../WalkthroughTest.kt` on a
   cloud emulator and uploads screenshots as the `kharcha-walkthrough` artifact
   (`gh run download <run id> -R nayan-dey/expenses`).
 - The walkthrough uses UI Automator (tap by on-screen text). Do not wait for the app to go
@@ -486,8 +488,7 @@ instead of a bottom search bar; budgets, an all-sheets total, a trash for items,
 Remove each one when it is answered, and record the answer in the right section.
 
 1. **Google Play listing.** Before the app can be created in Play Console the owner must choose:
-   a public web address for the privacy policy (text in `docs/PLAY_LISTING.md`; this repo is
-   private, so it cannot host the page), the support email shown on the listing, and the store
+   the support email shown on the listing, and the store
    pictures (512 icon, 1024 × 500 feature graphic, phone screenshots), which are not made yet.
 2. **Receipt scanning.** Not built: the usual on-device library (Google ML Kit) sends usage
    statistics to Google, which breaks the "nothing leaves the phone" rule. Decide whether that
@@ -533,3 +534,6 @@ Newest first. One line per change to this file.
   private. Name Kharcha, Google Play account Yume Labs.
 - 2026-12-11: app id changed to `com.yumelabs.kharcha` (Play refused `com.kharcha.app`); the release
   `v1.0.0` built with the old id was deleted and cut again.
+- 2026-12-11: repo made public for downloads; `kharcha.apk` added to stable releases as a
+  fixed-name file; `PRIVACY.md` published (the same text as in `docs/PLAY_LISTING.md`: keep the
+  two in step).

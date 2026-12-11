@@ -4,7 +4,7 @@ name: Release
 # AGENTS.md), or by hand for a tag that already exists.
 #   1. Refuses a tag whose commit is not on main, and a run without the Play upload key.
 #   2. Runs the tests, then builds the release APK and AAB, signed with the Play upload key.
-#   3. Makes the GitHub release "Kharcha vX.Y.Z" as a draft, attaches the two files, and only
+#   3. Makes the GitHub release "Kharcha vX.Y.Z" as a draft, attaches the files, and only
 #      then publishes it and marks it latest. A run that fails half way leaves a draft.
 #   4. If the secret PLAY_SERVICE_ACCOUNT_JSON is saved, uploads the AAB to a Google Play
 #      track (internal by default). Without it, nothing goes to Play.
@@ -139,6 +139,9 @@ jobs:
           mkdir -p out
           cp app/build/outputs/apk/release/app-release.apk "out/kharcha-${TAG}.apk"
           cp app/build/outputs/bundle/release/app-release.aab "out/kharcha-${TAG}.aab"
+          # The same APK under a name that never changes, so one link always gives the newest:
+          # .../releases/latest/download/kharcha.apk (used in the README and in adverts).
+          cp app/build/outputs/apk/release/app-release.apk out/kharcha.apk
           ls -la out
 
       # Draft first, files next, public last: nobody ever sees a release with files missing.
