@@ -39,7 +39,8 @@ They install next to each other on one phone and keep separate data.
 | **Dev** ("Kharcha Dev", amber icon, `com.yumelabs.kharcha.dev`) | The newest `main`, rebuilt on every merge that changes the app | the preview key in the repo | [`dev` release](https://github.com/nayan-dey/expenses/releases/tag/dev) |
 | **Stable** ("Kharcha", `com.yumelabs.kharcha`) | A release the owner chose; the build that goes to Google Play | the Play upload key (a GitHub secret) | [latest release](https://github.com/nayan-dey/expenses/releases/latest) |
 
-The repo is private: sign in to GitHub to download. `docs/RELEASE.md` has the details.
+The repo is public, so the links work without signing in. The newest Stable APK is always at
+https://github.com/nayan-dey/expenses/releases/latest/download/kharcha.apk. `docs/RELEASE.md` has the details.
 
 ## Cutting a stable release
 

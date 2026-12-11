@@ -17,7 +17,8 @@ Both install side by side on one phone. Each keeps its own data.
 | Built | on every merge to `main` that changes the app | when a tag `vX.Y.Z` is pushed |
 | Download | [`dev` release](https://github.com/nayan-dey/expenses/releases/tag/dev): `kharcha-dev.apk` | [latest release](https://github.com/nayan-dey/expenses/releases/latest): `kharcha-vX.Y.Z.apk` and `kharcha-vX.Y.Z.aab` |
 
-The repo is private, so you must be signed in to GitHub to download.
+The repo is public: the links work without signing in. The newest Stable APK is always at
+https://github.com/nayan-dey/expenses/releases/latest/download/kharcha.apk (each release also attaches it as `kharcha.apk`).
 
 The code is the same in both. Kharcha has no server, so there is no "test" and "production" side:
 the only difference is the name, the icon, the app id and the key.
@@ -77,8 +78,7 @@ already holds, so a build that was uploaded once is refused the second time; tha
   main up to the commit being built`. It is worked out in `.github/scripts/version.sh`.
   - It depends on the commit only, not on which workflow runs or how often.
   - `main` only moves forward (squash merges, never a forced push), so a newer commit always has a
-    higher number. GitHub does not block a forced push on this private repo (that needs GitHub
-    Pro), so this rests on the rule in `AGENTS.md`: never rewrite `main`.
+    higher number. No ruleset is set on `main` to block a forced push, so this rests on the rule in `AGENTS.md`: never rewrite `main`.
   - For Google Play this means: a stable tag must be on a **newer commit** than the stable before
     it. The same commit cannot go to Play twice, and an older commit cannot follow a newer one.
 
@@ -118,7 +118,8 @@ Google does not let a robot create an app or make its first upload.
    for each task: privacy policy, app access, ads, content rating, target audience, data safety,
    financial features, the category, the descriptions.
    - The privacy policy must be a web address anybody can open. The text is in
-     `docs/PLAY_LISTING.md`; it has to be put on a public page first, because this repo is private.
+     `docs/PLAY_LISTING.md` and published as `PRIVACY.md`: use
+     https://github.com/nayan-dey/expenses/blob/main/PRIVACY.md
    - The listing also needs pictures: the icon as a 512 × 512 PNG, a 1024 × 500 feature graphic,
      and at least two phone screenshots. These are not made yet.
 4. **Test and release → Testing → Internal testing → Create new release.** When asked, let Google

@@ -7,16 +7,15 @@ Built with Kotlin, Jetpack Compose and Material 3 Expressive.
 
 ## Get the app
 
-The repo is private, so sign in to GitHub first.
+**[Download Kharcha for Android](https://github.com/nayan-dey/expenses/releases/latest/download/kharcha.apk)**
 
-- **Kharcha Dev** (the newest code, amber icon):
-  https://github.com/nayan-dey/expenses/releases/download/dev/kharcha-dev.apk
-- **Kharcha** (stable, the build that goes to Google Play):
-  https://github.com/nayan-dey/expenses/releases/latest
+Open the downloaded file on your phone to install it. Android asks once to allow installing from
+your browser. The app is free, has no ads and needs no account. [Privacy policy](PRIVACY.md).
 
-The two install next to each other and keep separate data. To move data from one to the other,
-use **Settings → Backup → Back up now**, then **Restore** in the other app.
-[`docs/RELEASE.md`](docs/RELEASE.md) explains the channels, releases and Google Play.
+For testers: **Kharcha Dev** (the newest code, amber icon) is at
+https://github.com/nayan-dey/expenses/releases/download/dev/kharcha-dev.apk. It installs next to
+Kharcha and keeps separate data. [`docs/RELEASE.md`](docs/RELEASE.md) explains the channels,
+releases and Google Play.
 
 ## What it does
 
