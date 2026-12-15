@@ -49,6 +49,43 @@
           ]
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1031690777584:android:5a98a9602ee009f4b3a335",
+        "android_client_info": {
+          "package_name": "com.yumelabs.kharcha.dev"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1031690777584-alhsqje36dsioq86meoopjshi28k2tpl.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yumelabs.kharcha.dev",
+            "certificate_hash": "f2a80ee55bdac3403b6d1abcf7537b4c88a12bbd"
+          }
+        },
+        {
+          "client_id": "1031690777584-ivbqirdlgtfpd1njag8ba1l1jjmducoc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDraVtlolRtQwfMCGpZ1bhsdMnxht4qEyg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1031690777584-ivbqirdlgtfpd1njag8ba1l1jjmducoc.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"

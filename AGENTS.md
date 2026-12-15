@@ -488,10 +488,9 @@ Pictures are JPEG files in `images/` beside them.
   `docs/PLAY_LISTING.md`). The privacy policy page is `PRIVACY.md`; store pictures were made outside the repo on 2026-12-15.
 - **Mandli runs on the owner's Firebase project `kharcha-193ab`** (made 2026-12-15, steps in
   `docs/MANDLI_SETUP.md`). `app/google-services.json` is in the repo (it is not a secret). It has
-  ONE app, `com.yumelabs.kharcha`, with the preview and upload SHA-1s. So Stable and `debug`
-  builds have Mandli on, and **Dev (`com.yumelabs.kharcha.dev`) still says "Mandli is not
-  switched on yet"** until the owner adds that package as a second Android app in Firebase and
-  the file is downloaded again. Play's own app-signing SHA-1 is not added yet either.
+  two apps: `com.yumelabs.kharcha` (preview and upload SHA-1s) and `com.yumelabs.kharcha.dev`
+  (preview SHA-1). So Dev, Stable and `debug` builds all have Mandli on. Play's own app-signing
+  SHA-1 is not added yet: a build installed from Play cannot sign in until it is.
 - The walkthrough also uploads its `debug` APK (`kharcha-debug-apk` artifact): the only build
   with the stable app id that is signed with the preview key, used to try Mandli before a release.
 - **`docs/PLAY_LISTING.md` must stay true.** A new permission, or anything sent off the phone,
@@ -580,7 +579,7 @@ Remove each one when it is answered, and record the answer in the right section.
 
 Newest first. One line per change to this file.
 
-- 2026-12-15: `app/google-services.json` added (project `kharcha-193ab`, stable app id only); the
+- 2026-12-15: `app/google-services.json` added (project `kharcha-193ab`, both app ids); the
   walkthrough uploads its debug APK; the first-sheet page was made shorter so it fits one screen.
 - 2026-12-15: Mandli (shared groups in Firebase), Google sign-in with "Skip", intro pages, account
   screen, `firestore.rules`, `docs/MANDLI_SETUP.md`; the privacy policy and the Play answers now
