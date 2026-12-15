@@ -4,6 +4,7 @@ import android.content.Context
 import com.kharcha.app.core.model.AppData
 import com.kharcha.app.core.model.Rates
 import com.kharcha.app.core.model.Settings
+import com.kharcha.app.data.Cloud
 import com.kharcha.app.data.Exchange
 import com.kharcha.app.data.ImageStore
 import com.kharcha.app.data.JsonFile
@@ -49,7 +50,8 @@ class SettingsStore(private val file: JsonFile<Settings>) {
  * The app's parts list, built once when the app starts ("manual dependency injection").
  * Everything that needs something else gets it handed in here, in one readable place.
  *
- * Note what is NOT here: no database, no login, no server. Three JSON files hold everything.
+ * Your own money lives in three JSON files: no database, no server. The one online part is
+ * [cloud], the sign-in and the Mandlis (shared groups), which nothing else here depends on.
  */
 class AppContainer(context: Context) {
 
@@ -72,6 +74,9 @@ class AppContainer(context: Context) {
     val rates = RatesRepository(ratesFile, now)
     val exchange = Exchange(ledger, images, now)
     val lock = AppLock()
+
+    /** Google sign-in and the Mandlis. Does nothing at all in a build without a cloud project. */
+    val cloud = Cloud(appContext, appScope, now)
 
     /** Where a tapped notification or widget wants the app to go (see platform/Launch). Null = nowhere special. */
     val pendingAction = MutableStateFlow<String?>(null)

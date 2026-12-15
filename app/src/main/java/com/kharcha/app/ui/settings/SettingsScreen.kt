@@ -57,7 +57,9 @@ import com.kharcha.app.ui.nav.HabitRoute
 import com.kharcha.app.ui.nav.InsightsRoute
 import com.kharcha.app.ui.nav.PeopleRoute
 import com.kharcha.app.ui.nav.RemindersRoute
+import com.kharcha.app.ui.nav.AccountRoute
 import com.kharcha.app.ui.nav.ImportRoute
+import com.kharcha.app.ui.nav.MandliListRoute
 import com.kharcha.app.ui.nav.LocalContainer
 import com.kharcha.app.ui.nav.LocalNav
 import com.kharcha.app.ui.nav.PrintRoute
@@ -102,11 +104,12 @@ fun SettingsScreen() {
         Gap(12.dp)
 
         KGroup {
-            SettingRow(0, 4, "Friends", icon = Ic.group, iconColor = Color(0xFFEC4A63), subtitle = "Split bills, who owes whom", onClick = { nav.go(PeopleRoute) })
-            SettingRow(1, 4, "Insights", icon = Ic.insights, iconColor = Color(0xFF7E57C2), subtitle = "Where you could save", onClick = { nav.go(InsightsRoute) })
-            SettingRow(2, 4, "Habit and goals", icon = Ic.savings, iconColor = Color(0xFF2FA866), subtitle = "Your streak, your tree, saving and investing goals", onClick = { nav.go(HabitRoute) })
+            SettingRow(0, 5, "Friends", icon = Ic.group, iconColor = Color(0xFFEC4A63), subtitle = "Split bills, who owes whom", onClick = { nav.go(PeopleRoute) })
+            SettingRow(1, 5, "Mandli", icon = Ic.groups, iconColor = Color(0xFFF59B42), subtitle = "Share expenses with flatmates or a trip, across phones", onClick = { nav.go(MandliListRoute) })
+            SettingRow(2, 5, "Insights", icon = Ic.insights, iconColor = Color(0xFF7E57C2), subtitle = "Where you could save", onClick = { nav.go(InsightsRoute) })
+            SettingRow(3, 5, "Habit and goals", icon = Ic.savings, iconColor = Color(0xFF2FA866), subtitle = "Your streak, your tree, saving and investing goals", onClick = { nav.go(HabitRoute) })
             SettingRow(
-                3, 4, "Reminders and backup", icon = Ic.notifications, iconColor = Color(0xFFF59B42),
+                4, 5, "Reminders and backup", icon = Ic.notifications, iconColor = Color(0xFFF59B42),
                 subtitle = "Reminders through the day, automatic backup to Downloads",
                 value = if (settings.reminder) "On" else null,
                 onClick = { nav.go(RemindersRoute) },
@@ -142,9 +145,10 @@ fun SettingsScreen() {
         Gap(14.dp)
 
         KGroup {
-            SettingRow(0, 2, "Privacy", icon = Ic.lock, iconColor = Color(0xFFC63FE8), value = if (settings.appLock) "Locked" else null, onClick = { nav.go(PrivacyRoute) })
+            SettingRow(0, 3, "Privacy", icon = Ic.lock, iconColor = Color(0xFFC63FE8), value = if (settings.appLock) "Locked" else null, onClick = { nav.go(PrivacyRoute) })
+            SettingRow(1, 3, "Account", icon = Ic.person, iconColor = Color(0xFF3F8EF5), subtitle = "The Google sign-in used for Mandli", onClick = { nav.go(AccountRoute) })
             SwitchRow(
-                1, 2, "Sensitive mode", settings.sensitive, { on -> setSensitive(app, context, messenger, hide = on) },
+                2, 3, "Sensitive mode", settings.sensitive, { on -> setSensitive(app, context, messenger, hide = on) },
                 icon = Ic.visibility_off,
                 iconColor = Color(0xFFBE9A60),
                 subtitle = "Hide every amount behind dots. Showing them again asks for your fingerprint or PIN.",

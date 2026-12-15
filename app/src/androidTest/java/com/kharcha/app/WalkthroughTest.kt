@@ -200,7 +200,19 @@ class WalkthroughTest {
         launchApp()
         dismissSystemDialogs()
 
-        step("01 welcome") { shot("01-welcome") }
+        step("01 intro pages") {
+            shot("01-intro")
+            tapExact("Next"); shot("01b-intro-mandli")
+            tapExact("Next"); shot("01c-intro-gullu")
+            tapExact("Get started"); pause(1200)
+            // The sign-in page only exists in a build that has a cloud project.
+            if (find(By.pkg(app).text("Skip for now"), 2500) != null) {
+                shot("01d-sign-in")
+                tapExact("Skip for now")
+            }
+            pause(1200)
+            shot("01e-welcome")
+        }
         step("02 start with sample data") {
             scrollAndTap("Try with sample data")
             device.wait(Until.hasObject(By.pkg(app).desc("Settings")), 20000)
@@ -314,6 +326,11 @@ class WalkthroughTest {
         }
 
         // ---- settings ----
+        step("37b mandli, not signed in") {
+            openSettings(); scrollAndTap("Mandli"); pause(1800); shot("37b-mandli")
+            device.pressBack(); pause(900)
+            openSettings(); scrollAndTap("Account"); pause(1500); shot("37c-account")
+        }
         step("38 settings") { openSettings(); shot("38-settings"); swipeUp(); shot("39-settings-more") }
         step("40 categories") {
             openSettings()

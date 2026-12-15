@@ -30,6 +30,14 @@ import androidx.compose.runtime.LaunchedEffect
 import com.kharcha.app.platform.Launch
 import com.kharcha.app.ui.habit.HabitScreen
 import com.kharcha.app.ui.insights.InsightsScreen
+import com.kharcha.app.ui.mandli.AccountScreen
+import com.kharcha.app.ui.mandli.MandliEntryScreen
+import com.kharcha.app.ui.mandli.MandliListScreen
+import com.kharcha.app.ui.mandli.MandliScreen
+import com.kharcha.app.ui.nav.AccountRoute
+import com.kharcha.app.ui.nav.MandliEntryRoute
+import com.kharcha.app.ui.nav.MandliListRoute
+import com.kharcha.app.ui.nav.MandliRoute
 import com.kharcha.app.ui.nav.HabitRoute
 import com.kharcha.app.ui.nav.InsightsRoute
 import com.kharcha.app.ui.nav.PeopleRoute
@@ -194,6 +202,9 @@ fun KharchaRoot(container: AppContainer, onThemeResolved: (dark: Boolean) -> Uni
 
 @Composable
 private fun MainScreens(nav: Navigator, messenger: Messenger) {
+    // A Mandli save the server refused happens in the background: say it out loud, whatever screen is showing.
+    val cloud = LocalContainer.current.cloud
+    LaunchedEffect(cloud) { cloud.problems.collect { messenger.show(it) } }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             NavDisplay(
@@ -234,6 +245,10 @@ private fun MainScreens(nav: Navigator, messenger: Messenger) {
                     entry<InsightsRoute> { InsightsScreen() }
                     entry<HabitRoute> { HabitScreen() }
                     entry<RemindersRoute> { RemindersScreen() }
+                    entry<MandliListRoute> { MandliListScreen() }
+                    entry<MandliRoute> { key -> MandliScreen(key) }
+                    entry<MandliEntryRoute> { key -> MandliEntryScreen(key) }
+                    entry<AccountRoute> { AccountScreen() }
                 },
             )
             // Leave room for the keyboard, or for the phone's own gesture bar.

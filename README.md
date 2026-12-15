@@ -1,7 +1,7 @@
 # Kharcha
 
 A private money tracker for Android. Sheets, categories, any currency, repeats, pictures, stats
-and trends. Everything is stored on the phone: no account, no server, nothing to buy.
+and trends. Your own records are stored on the phone: no sign-up, nothing to buy. One optional online part, Mandli, lets flatmates or friends share expenses across phones.
 
 Built with Kotlin, Jetpack Compose and Material 3 Expressive.
 
@@ -10,7 +10,7 @@ Built with Kotlin, Jetpack Compose and Material 3 Expressive.
 **[Download Kharcha for Android](https://github.com/nayan-dey/expenses/releases/latest/download/kharcha.apk)**
 
 Open the downloaded file on your phone to install it. Android asks once to allow installing from
-your browser. The app is free, has no ads and needs no account. [Privacy policy](PRIVACY.md).
+your browser. The app is free, has no ads and needs no account (a Google sign-in is only for Mandli). [Privacy policy](PRIVACY.md).
 
 For testers: **Kharcha Dev** (the newest code, amber icon) is at
 https://github.com/nayan-dey/expenses/releases/download/dev/kharcha-dev.apk. It installs next to

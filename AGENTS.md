@@ -3,7 +3,9 @@
 This is the single source of truth about this repo for any AI agent or new contributor.
 `CLAUDE.md` only imports this file, so edit this one.
 
-Last verified: 2026-12-11. The app's screens were last walked through on 2026-11-17 (the build before
+Last verified: 2026-12-15 (Mandli, sign-in and the intro pages were written that day and checked by
+the cloud build and the plain tests only: no build has a cloud project yet, so nobody has signed
+in, made a Mandli or scanned a QR). The app's screens were last walked through on 2026-11-17 (the build before
 0.1.13; 0.1.13 itself was never walked through). The channels, the workflows and the Play setup of 2026-12-11 were checked by the cloud
 build only: nobody has installed a Dev or Stable build on a phone yet, and nothing is on Google
 Play yet.
@@ -145,7 +147,13 @@ every button having been pressed. Nothing has been tried on a real phone by an a
 | Four home-screen widgets: "today" and "this month" (2 by 2), wide (4 by 2) and large (4 by 4) with Gullu and the tree | Written, not seen on a home screen |
 | Look: six typefaces, text size, six accent colours, pure black, corner style | Seen |
 | Receipt scanning that fills in the form | Not started (see section 10) |
-| Live sync between phones | Not started (see section 10) |
+| Intro pages on first start (three pages, "Skip"), then "Continue with Google" or "Skip for now", then the first-sheet form | Written |
+| Google sign-in (only for Mandli), account screen: UPI address to share, sign out, delete the account | Written, never run: no build has a cloud project yet (`docs/MANDLI_SETUP.md`) |
+| Mandli: a group that shares expenses across phones. Create, join by six-letter code or QR scan, invite sheet with QR | Written, never run |
+| Mandli expenses: who paid, split between any of the members equally or by typed amounts, edit, delete with undo | Written, never run; the sums are covered by `MandliTest` |
+| Mandli: who pays whom in the fewest payments, mark as paid, pay by UPI, remind, share the month as a message | Written, never run; the sums are covered by `MandliTest` |
+| Mandli works with no network (kept on the phone, sent later, marked "waiting to send") | Written, never run |
+| Live sync of your own sheets between phones | Not started (see section 10) |
 | Languages other than English | Not started |
 
 ## 4. Rules from the owner
@@ -165,8 +173,14 @@ Do not reopen these unless the owner does.
 - **Native Android**: Kotlin and Jetpack Compose.
 - **Material 3 Expressive**, using Google's real components. Never hand-draw a control that
   Material already provides. The look should be as good as the sibling apps Kerb and Galla.
-- **Local first, "no db, no nothing".** All data lives on the phone in plain files. There is no
-  database, no account, no sign-up and no server. The app must be fully usable offline, forever.
+- **Local first, "no db, no nothing", for your own money.** Sheets, items, categories, friends,
+  goals and settings live on the phone in plain files and are never uploaded. The app must be
+  fully usable offline and without a sign-in, forever.
+- **Mandli is the one exception, by the owner's decision of 2026-12-15.** He shares a house with
+  three others and wanted every phone to see the same expenses, so Mandli has a Google sign-in and
+  a cloud database (Firebase, chosen over Convex, Supabase and PocketBase because it keeps working
+  offline by itself). The sign-in is offered at first start with a "Skip", and asked for again only
+  when Mandli is opened. Nothing outside `data/Cloud.kt` and `ui/mandli/` may depend on it.
 - **Everything is unlocked.** Features the iOS app sells as "Pro" are simply part of the app.
   There are no purchases and no locked features.
 - **A backup made by any older version must open in every newer one.** There is no account and
@@ -275,15 +289,26 @@ Rules:
 One Gradle project at the repo root, single `app` module, package `com.kharcha.app`, app id `com.yumelabs.kharcha` (they differ on purpose, see section 4).
 
 - **Stack**: Kotlin, Jetpack Compose, Navigation 3, kotlinx.serialization (JSON), coroutines
-  and Flow, Material 3 `1.5.0-rc01`. Versions are in `gradle/libs.versions.toml`.
+  and Flow, Material 3 `1.5.0-rc01`. For Mandli only: Firebase Auth and Firestore (through the
+  Firebase BoM), Android's Credential Manager with `googleid` for "Continue with Google", Play
+  services' code scanner, and ZXing `core` to draw a QR. Versions are in `gradle/libs.versions.toml`.
 - **No database.** No Room, no SQLite, no DataStore. See section 7.
 - **No dependency-injection framework.** `AppContainer` builds everything once.
 - **Almost no ViewModels.** The whole data set is in memory as a `StateFlow`, so a screen is a
   plain composable that collects it and works out what to show with `remember`. Form state uses
   `rememberSaveable` (with `jsonSaver` for whole objects). The only ViewModel is `NavViewModel`,
   which keeps the back stack and the snackbar host across rotation.
-- **One network call.** `data/RatesRepository.kt` downloads exchange rates. Nothing else uses
-  the internet and nothing is ever uploaded. Keep it that way. ("Ask Gemini" and "Pay by UPI"
+- **Two things use the internet.** `data/RatesRepository.kt` downloads exchange rates, and
+  `data/Cloud.kt` is the Google sign-in and the Mandlis (Firebase Auth and Firestore). Nothing
+  from the files on the phone is ever uploaded. Keep it that way.
+- **`Cloud` is switched off without `app/google-services.json`.** `app/build.gradle.kts` reads
+  that file (if it exists) into `BuildConfig.FIREBASE_*` and `GOOGLE_WEB_CLIENT`, per package
+  name, and `Cloud` starts Firebase by hand from those. Google's `google-services` Gradle plugin
+  is not used, because it fails the build when the file is missing. With blank values
+  `Cloud.available` is false, no Firebase code runs, and the screens say so.
+- **Mandli writes never wait.** Firestore keeps its own copy on the phone, so `saveEntry`,
+  `setDeleted`, `rename` and `leave` return at once and are sent when there is a network. Only
+  joining (the code is looked up on the server), signing in and deleting the account need one. ("Ask Gemini" and "Pay by UPI"
   hand text to another app through Android's share and view intents, when the person taps them.)
 - **Background work without a server**: one alarm at a time (`platform/Reminders.kt`,
   `AlarmManager`, inexact, no special permission), always set for the next thing due: the next
@@ -298,6 +323,11 @@ One Gradle project at the repo root, single `app` module, package `com.kharcha.a
 | Folder (under `app/src/main/java/com/kharcha/app/`) | Job |
 |---|---|
 | `core/model/Models.kt` | Every stored class: `Sheet`, `Item`, `Category`, `AppData`, `Settings`, `Rates` |
+| `core/model/Mandli.kt` | The Mandli values (`Mandli`, `Member`, `MandliEntry`, `Transfer`). Plain classes with no cloud code in them, and not stored in the files |
+| `data/Cloud.kt` | Google sign-in and the Mandlis: the only code that talks to Firebase |
+| `domain/MandliMath.kt` | The sums of a Mandli: equal shares, balances, the fewest payments, the month, the message for the group chat |
+| `platform/Qr.kt` | Join codes, the invite link inside the QR, Play services' scanner, the QR's squares |
+| `ui/mandli/` | The Mandli list, one Mandli, the shared-expense form, the account screen |
 | `core/util/` | `Money`, `Dates` (periods, repeats), `Calc` (the keypad's calculator), `Csv`, `Currencies`, ids |
 | `data/JsonFile.kt` | The storage layer: one value, one JSON file, a `StateFlow` in memory |
 | `data/Ledger.kt` | The rules for changing sheets, categories and items |
@@ -314,7 +344,7 @@ One Gradle project at the repo root, single `app` module, package `com.kharcha.a
 | `ui/<screen>/` | One folder per group of screens |
 | `ui/components/`, `ui/theme/`, `ui/icons/` | The design system |
 | `ui/nav/` | Routes (one key per screen), the `Navigator`, snackbar messages |
-| `ui/KharchaRoot.kt` | Theme, welcome screen, lock, and the list of every screen |
+| `ui/KharchaRoot.kt` | Theme, the welcome (`ui/onboarding`: intro pages, sign in or skip, first sheet), lock, and the list of every screen |
 
 Two more source folders sit beside `main`: `app/src/test` (plain tests that need no phone:
 old backups and the split sums, run by the cloud build before the APK is made) and
@@ -407,6 +437,23 @@ Pictures are JPEG files in `images/` beside them.
 - **Merge** (`Ledger.merge`): for anything both sides have, the one with the later `editedAt`
   wins. This is the only "sync" there is.
 - **Time** is UTC milliseconds. "Today" and "this month" are worked out in the phone's timezone.
+- **A Mandli is not in the files.** It lives in Firestore: `mandlis/{id}` (name, currency, code,
+  `memberIds`, `members`: uid to name and UPI address), `mandlis/{id}/entries/{id}` (one
+  `MandliEntry`) and `invites/{code}` (which Mandli a join code opens). Backups, CSV and the
+  trash know nothing about it. `firestore.rules` at the repo root says who may read and write:
+  members only, and anybody who knows the code may add themselves and nobody else. The owner
+  pastes that file into Firebase Console; nothing deploys it. Change the rules and `Cloud.kt`
+  together.
+- **A Mandli entry is an expense or a payment, with one sum for both.** `paidBy` is credited with
+  what the `shares` add up to and each person in `shares` is debited their share. A payment
+  (`settle = true`) has one share: the receiver. Balances always add up to zero.
+- **Equal shares must be the same on every phone**: the spare paise go one each to the first
+  people in id order (`equalShares`). Never round per phone.
+- **Deleting a Mandli entry is soft** (`deleted = true`), so "Undo" works and other phones hide it.
+  Leaving a Mandli removes you from `memberIds` but keeps your name in `members`, so old expenses
+  still read right. Deleting the account also blanks that name to "Former member".
+- **`Settings.myUpi`** is the owner's own UPI address. It stays on the phone until he is in a
+  Mandli; then it is copied into that Mandli's `members` so the others can pay him.
 - **A Kharcha file** (backup or shared sheet) is a ZIP with `kharcha.json` (`KharchaFile`,
   `format = 1`) and an `images/` folder.
 
@@ -438,7 +485,12 @@ Pictures are JPEG files in `images/` beside them.
 - **Where Play stands** (2026-12-11): the upload key exists and its four secrets are saved.
   `PLAY_SERVICE_ACCOUNT_JSON` is not saved. The app is **not created in Play Console yet**: the
   owner does that and the first upload by hand (`docs/RELEASE.md`, Step 2; answers in
-  `docs/PLAY_LISTING.md`). No privacy policy page, store pictures or screenshots exist yet.
+  `docs/PLAY_LISTING.md`). The privacy policy page is `PRIVACY.md`; store pictures were made outside the repo on 2026-12-15.
+- **Mandli needs a Firebase project** that only the owner can make: `docs/MANDLI_SETUP.md`. On
+  2026-12-15 it does not exist and there is no `app/google-services.json`, so every build says
+  "Mandli is not switched on yet". Once the file is in the repo (it is not a secret), Dev and
+  Stable builds have Mandli on. Google sign-in also needs the SHA-1 of each signing key in the
+  Firebase project (preview key, upload key, and Play's own app-signing key).
 - **`docs/PLAY_LISTING.md` must stay true.** A new permission, or anything sent off the phone,
   changes the data safety answers and the privacy policy: fix them in the same change.
 - The old rolling `preview` release (builds 0.1.x, id `com.kharcha.app`, preview key) is retired.
@@ -493,8 +545,18 @@ Remove each one when it is answered, and record the answer in the right section.
 2. **Receipt scanning.** Not built: the usual on-device library (Google ML Kit) sends usage
    statistics to Google, which breaks the "nothing leaves the phone" rule. Decide whether that
    trade is acceptable or whether to go without.
-3. **Sync.** The iOS app syncs through iCloud. Kharcha has backup, merge and shared-sheet files.
-   Real live sync needs a server or a cloud drive login. Is file-based merging enough?
+3. **Sync of your own sheets.** The iOS app syncs through iCloud. Kharcha has backup, merge and
+   shared-sheet files. Mandli now has a sign-in and a cloud database, but personal sheets were
+   deliberately left out of it. Should they be offered as an opt-in cloud backup later?
+11. **Mandli has never run.** It needs the owner's Firebase project (`docs/MANDLI_SETUP.md`).
+    Until then nothing about sign-in, joining, the QR scanner, offline sending or the security
+    rules has been tried, on an emulator or a phone. The rules in particular need a real test:
+    a member reading, a stranger refused, a join by code.
+12. **Mandli ideas not built**: repeating house bills (rent, wifi), a category on shared
+    expenses, "add my part to my Personal sheet", a notification when a flatmate adds something,
+    receipt pictures on shared expenses, and a join link that opens the app directly.
+13. **The privacy policy's contact** is the GitHub issues page. Play wants an email address on
+    the listing; the same one should go in `PRIVACY.md`.
 4. **CSV from the iOS app.** The importer matches column names loosely, but it has not been
    tried with a real export from the iOS app.
 5. **UPI.** Payments could be logged automatically by reading bank SMS, but that needs a
@@ -515,6 +577,10 @@ Remove each one when it is answered, and record the answer in the right section.
 
 Newest first. One line per change to this file.
 
+- 2026-12-15: Mandli (shared groups in Firebase), Google sign-in with "Skip", intro pages, account
+  screen, `firestore.rules`, `docs/MANDLI_SETUP.md`; the privacy policy and the Play answers now
+  describe the sign-in. The "no account, no server" rule became "for your own money" with Mandli as
+  the one exception. Sections 3, 4, 6, 7, 8 and 10 updated.
 - 2026-11-17: Third batch: the typed sum is kept (`Item.expr`), category and "paid with" are
   guessed (`domain/Guess.kt`), loans (`Item.loan`), the eye in every top bar with a fingerprint
   to show amounts, one-tap backup, Google Sans and Poppins, the app lock crash fixed

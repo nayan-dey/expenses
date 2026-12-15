@@ -62,3 +62,15 @@ sealed interface Route : NavKey
 /** The daily streak, the tree, and savings goals. */
 @Serializable data object HabitRoute : Route
 @Serializable data object RemindersRoute : Route
+
+/** Mandli: the groups that share expenses between phones (the one online part of the app). */
+@Serializable data object MandliListRoute : Route
+
+/** One Mandli. `invite` opens the invitation at once, for a Mandli that was just made. */
+@Serializable data class MandliRoute(val id: String, val invite: Boolean = false) : Route
+
+/** New shared expense (no id) or edit one. */
+@Serializable data class MandliEntryRoute(val mandliId: String, val entryId: String? = null) : Route
+
+/** The Google sign-in: UPI address, sign out, delete the account. */
+@Serializable data object AccountRoute : Route
