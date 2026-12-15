@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "1031690777584",
+    "project_id": "kharcha-193ab",
+    "storage_bucket": "kharcha-193ab.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1031690777584:android:5298f100b6535370b3a335",
+        "android_client_info": {
+          "package_name": "com.yumelabs.kharcha"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1031690777584-9ui4pdolsmsiqlsa5qgopqcd9n1j025n.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yumelabs.kharcha",
+            "certificate_hash": "8a667884c07d4f274ec694b521e11ea2562e7810"
+          }
+        },
+        {
+          "client_id": "1031690777584-jbrci8jp77dqh9793ppmjhnmnhd9kmm3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yumelabs.kharcha",
+            "certificate_hash": "f2a80ee55bdac3403b6d1abcf7537b4c88a12bbd"
+          }
+        },
+        {
+          "client_id": "1031690777584-ivbqirdlgtfpd1njag8ba1l1jjmducoc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDraVtlolRtQwfMCGpZ1bhsdMnxht4qEyg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1031690777584-ivbqirdlgtfpd1njag8ba1l1jjmducoc.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

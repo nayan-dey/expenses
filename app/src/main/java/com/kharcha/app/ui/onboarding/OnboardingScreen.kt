@@ -124,8 +124,9 @@ private fun SetupStep() {
             .padding(horizontal = 24.dp, vertical = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        KharchaLogo(112.dp)
-        Gap(18.dp)
+        // Kept small so the whole page, down to "Try with sample data", fits without scrolling.
+        KharchaLogo(72.dp)
+        Gap(14.dp)
         Text("Kharcha", style = MaterialTheme.typography.displayMedium)
         Gap(6.dp)
         Text(
@@ -136,7 +137,7 @@ private fun SetupStep() {
         )
         Gap(28.dp)
 
-        Promise(Ic.phone_android, MaterialShapes.Cookie9Sided, "Stays on this phone", "Your own sheets are never uploaded. Only a Mandli, a group you choose to share, is online.")
+        Promise(Ic.phone_android, MaterialShapes.Cookie9Sided, "Stays on this phone", "Your own sheets are never uploaded. Only a Mandli you join is shared.")
         Promise(Ic.workspace_premium, MaterialShapes.Sunny, "Everything is unlocked", "Unlimited sheets, repeats, pictures, stats, export. Nothing to buy.")
         Promise(Ic.currency_exchange, MaterialShapes.Clover4Leaf, "Any currency", "Each sheet has its own, and items in other currencies are converted.")
         Gap(22.dp)

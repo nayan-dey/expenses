@@ -4,8 +4,8 @@ This is the single source of truth about this repo for any AI agent or new contr
 `CLAUDE.md` only imports this file, so edit this one.
 
 Last verified: 2026-12-15 (Mandli, sign-in and the intro pages were written that day and checked by
-the cloud build and the plain tests only: no build has a cloud project yet, so nobody has signed
-in, made a Mandli or scanned a QR). The app's screens were last walked through on 2026-11-17 (the build before
+the cloud build and the plain tests only: the cloud project exists since that day, but nobody has signed
+in, made a Mandli or scanned a QR yet). The app's screens were last walked through on 2026-11-17 (the build before
 0.1.13; 0.1.13 itself was never walked through). The channels, the workflows and the Play setup of 2026-12-11 were checked by the cloud
 build only: nobody has installed a Dev or Stable build on a phone yet, and nothing is on Google
 Play yet.
@@ -148,7 +148,7 @@ every button having been pressed. Nothing has been tried on a real phone by an a
 | Look: six typefaces, text size, six accent colours, pure black, corner style | Seen |
 | Receipt scanning that fills in the form | Not started (see section 10) |
 | Intro pages on first start (three pages, "Skip"), then "Continue with Google" or "Skip for now", then the first-sheet form | Written |
-| Google sign-in (only for Mandli), account screen: UPI address to share, sign out, delete the account | Written, never run: no build has a cloud project yet (`docs/MANDLI_SETUP.md`) |
+| Google sign-in (only for Mandli), account screen: UPI address to share, sign out, delete the account | Written, never run by anybody signed in (the robot cannot sign in) |
 | Mandli: a group that shares expenses across phones. Create, join by six-letter code or QR scan, invite sheet with QR | Written, never run |
 | Mandli expenses: who paid, split between any of the members equally or by typed amounts, edit, delete with undo | Written, never run; the sums are covered by `MandliTest` |
 | Mandli: who pays whom in the fewest payments, mark as paid, pay by UPI, remind, share the month as a message | Written, never run; the sums are covered by `MandliTest` |
@@ -486,11 +486,14 @@ Pictures are JPEG files in `images/` beside them.
   `PLAY_SERVICE_ACCOUNT_JSON` is not saved. The app is **not created in Play Console yet**: the
   owner does that and the first upload by hand (`docs/RELEASE.md`, Step 2; answers in
   `docs/PLAY_LISTING.md`). The privacy policy page is `PRIVACY.md`; store pictures were made outside the repo on 2026-12-15.
-- **Mandli needs a Firebase project** that only the owner can make: `docs/MANDLI_SETUP.md`. On
-  2026-12-15 it does not exist and there is no `app/google-services.json`, so every build says
-  "Mandli is not switched on yet". Once the file is in the repo (it is not a secret), Dev and
-  Stable builds have Mandli on. Google sign-in also needs the SHA-1 of each signing key in the
-  Firebase project (preview key, upload key, and Play's own app-signing key).
+- **Mandli runs on the owner's Firebase project `kharcha-193ab`** (made 2026-12-15, steps in
+  `docs/MANDLI_SETUP.md`). `app/google-services.json` is in the repo (it is not a secret). It has
+  ONE app, `com.yumelabs.kharcha`, with the preview and upload SHA-1s. So Stable and `debug`
+  builds have Mandli on, and **Dev (`com.yumelabs.kharcha.dev`) still says "Mandli is not
+  switched on yet"** until the owner adds that package as a second Android app in Firebase and
+  the file is downloaded again. Play's own app-signing SHA-1 is not added yet either.
+- The walkthrough also uploads its `debug` APK (`kharcha-debug-apk` artifact): the only build
+  with the stable app id that is signed with the preview key, used to try Mandli before a release.
 - **`docs/PLAY_LISTING.md` must stay true.** A new permission, or anything sent off the phone,
   changes the data safety answers and the privacy policy: fix them in the same change.
 - The old rolling `preview` release (builds 0.1.x, id `com.kharcha.app`, preview key) is retired.
@@ -548,8 +551,8 @@ Remove each one when it is answered, and record the answer in the right section.
 3. **Sync of your own sheets.** The iOS app syncs through iCloud. Kharcha has backup, merge and
    shared-sheet files. Mandli now has a sign-in and a cloud database, but personal sheets were
    deliberately left out of it. Should they be offered as an opt-in cloud backup later?
-11. **Mandli has never run.** It needs the owner's Firebase project (`docs/MANDLI_SETUP.md`).
-    Until then nothing about sign-in, joining, the QR scanner, offline sending or the security
+11. **Mandli has never run signed in.** The Firebase project exists since 2026-12-15, but
+    nothing about sign-in, joining, the QR scanner, offline sending or the security
     rules has been tried, on an emulator or a phone. The rules in particular need a real test:
     a member reading, a stranger refused, a join by code.
 12. **Mandli ideas not built**: repeating house bills (rent, wifi), a category on shared
@@ -577,6 +580,8 @@ Remove each one when it is answered, and record the answer in the right section.
 
 Newest first. One line per change to this file.
 
+- 2026-12-15: `app/google-services.json` added (project `kharcha-193ab`, stable app id only); the
+  walkthrough uploads its debug APK; the first-sheet page was made shorter so it fits one screen.
 - 2026-12-15: Mandli (shared groups in Firebase), Google sign-in with "Skip", intro pages, account
   screen, `firestore.rules`, `docs/MANDLI_SETUP.md`; the privacy policy and the Play answers now
   describe the sign-in. The "no account, no server" rule became "for your own money" with Mandli as
