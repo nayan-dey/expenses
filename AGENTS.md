@@ -441,7 +441,7 @@ Pictures are JPEG files in `images/` beside them.
   `memberIds`, `members`: uid to name and UPI address), `mandlis/{id}/entries/{id}` (one
   `MandliEntry`) and `invites/{code}` (which Mandli a join code opens). Backups, CSV and the
   trash know nothing about it. `firestore.rules` at the repo root says who may read and write:
-  members only, and anybody who knows the code may add themselves and nobody else. The owner
+  members only, an entry can be changed only by whoever added it, and anybody who knows the code may add themselves and nobody else. The owner
   pastes that file into Firebase Console; nothing deploys it. Change the rules and `Cloud.kt`
   together.
 - **A Mandli entry is an expense or a payment, with one sum for both.** `paidBy` is credited with
@@ -449,6 +449,10 @@ Pictures are JPEG files in `images/` beside them.
   (`settle = true`) has one share: the receiver. Balances always add up to zero.
 - **Equal shares must be the same on every phone**: the spare paise go one each to the first
   people in id order (`equalShares`). Never round per phone.
+- **Only the person who added a Mandli entry can change or delete it** (owner's rule of
+  2026-12-15: a flatmate deleted his expense). `MandliEntry.by` is who added it. The rules refuse
+  an update by anyone else and refuse erasing outright; the app shows other people's expenses
+  read-only and lets only the recorder take back a "paid" mark. Keep the rule and the screens in step.
 - **Deleting a Mandli entry is soft** (`deleted = true`), so "Undo" works and other phones hide it.
   Leaving a Mandli removes you from `memberIds` but keeps your name in `members`, so old expenses
   still read right. Deleting the account also blanks that name to "Former member".
@@ -579,6 +583,8 @@ Remove each one when it is answered, and record the answer in the right section.
 
 Newest first. One line per change to this file.
 
+- 2026-12-15: only the person who added a Mandli entry can change or delete it (`firestore.rules`,
+  read-only view of other people's expenses). The owner must publish the new rules.
 - 2026-12-15: `app/google-services.json` added (project `kharcha-193ab`, both app ids); the
   walkthrough uploads its debug APK; the first-sheet page was made shorter so it fits one screen.
 - 2026-12-15: Mandli (shared groups in Firebase), Google sign-in with "Skip", intro pages, account
