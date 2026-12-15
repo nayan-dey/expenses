@@ -356,6 +356,8 @@ data class Settings(
     /** In the dark theme, make the background true black (saves battery on OLED screens). */
     val pureBlack: Boolean = false,
     val corners: Corners = Corners.ROUND,
+    /** Your own UPI address, shown to the people in your Mandlis so they can pay you back. */
+    val myUpi: String = "",
 )
 
 /** Exchange rates (their own small file). */

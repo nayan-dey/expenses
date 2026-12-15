@@ -43,12 +43,14 @@ import com.kharcha.app.domain.moodOf
 import com.kharcha.app.domain.quickLook
 import com.kharcha.app.domain.repairOffer
 import com.kharcha.app.ui.components.Chip
+import com.kharcha.app.ui.components.Chevron
 import com.kharcha.app.ui.components.ChipRow
 import com.kharcha.app.ui.components.IconTile
 import com.kharcha.app.ui.components.KCard
 import com.kharcha.app.ui.habit.StreakTree
 import com.kharcha.app.ui.nav.HabitRoute
 import com.kharcha.app.ui.nav.InsightsRoute
+import com.kharcha.app.ui.nav.MandliListRoute
 import com.kharcha.app.ui.nav.PeopleRoute
 import com.kharcha.app.domain.headline
 import com.kharcha.app.domain.matchesSearch
@@ -110,6 +112,7 @@ fun HomeScreen() {
     val scheme = MaterialTheme.colorScheme
     val data by app.ledger.data.collectAsStateWithLifecycle()
     val settings by app.settings.settings.collectAsStateWithLifecycle()
+    val mandlis by app.cloud.mandlis.collectAsStateWithLifecycle()
     val rates by app.rates.rates.collectAsStateWithLifecycle()
     val now = rememberNow()
 
@@ -329,6 +332,37 @@ fun HomeScreen() {
                                         )
                                     }
                                 }
+                            }
+                        }
+                        // Mandli: the group that shares expenses. One tap from home, signed in or not.
+                        KCard(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 2.dp),
+                            onClick = { nav.go(MandliListRoute) },
+                            padding = 14.dp,
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                IconTile(Ic.groups, scheme.tertiary, size = 44.dp)
+                                Column(Modifier.weight(1f)) {
+                                    Eyebrow("Mandli")
+                                    Text(
+                                        when {
+                                            mandlis.isNullOrEmpty() -> "Share the house bills"
+                                            mandlis.orEmpty().size == 1 -> mandlis.orEmpty().first().name
+                                            else -> "${mandlis.orEmpty().size} groups"
+                                        },
+                                        style = MaterialTheme.typography.titleMedium,
+                                        maxLines = 1,
+                                    )
+                                    Text(
+                                        if (mandlis.isNullOrEmpty()) "Flatmates, a trip: see who pays whom" else "Add what you paid, see who pays whom",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = scheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                    )
+                                }
+                                Chevron()
                             }
                         }
                     }

@@ -20,7 +20,8 @@ Both install side by side on one phone. Each keeps its own data.
 The repo is public: the links work without signing in. The newest Stable APK is always at
 https://github.com/nayan-dey/expenses/releases/latest/download/kharcha.apk (each release also attaches it as `kharcha.apk`).
 
-The code is the same in both. Kharcha has no server, so there is no "test" and "production" side:
+The code is the same in both. The one online part, Mandli, uses the same Firebase project in both
+(`docs/MANDLI_SETUP.md`), so there is no "test" and "production" side:
 the only difference is the name, the icon, the app id and the key.
 
 **Moving your data between apps.** Dev and Stable do not see each other's data. In the app that

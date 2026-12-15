@@ -2,6 +2,7 @@
 
 package com.kharcha.app.ui.onboarding
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -52,11 +54,37 @@ import com.kharcha.app.ui.nav.LocalContainer
 import kotlinx.coroutines.launch
 
 /**
- * The first screen a new install shows. It asks for two things only: what to call the
- * first sheet and which currency to use. No sign-up, no account.
+ * What a new install shows, in three parts: a few pages saying what the app is (ui/onboarding/
+ * Intro.kt), an offer to sign in with Google that can be skipped, and then this form.
  */
 @Composable
 fun OnboardingScreen() {
+    val app = LocalContainer.current
+    // 0, 1, 2 = the intro pages; 3 = sign in or skip; 4 = the form below.
+    var step by rememberSaveable { mutableIntStateOf(0) }
+    // A build with no cloud project has nothing to sign in to, so that page is left out.
+    val last = if (app.cloud.available) ACCOUNT_STEP else ACCOUNT_STEP - 1
+    BackHandler(enabled = step > 0) { step = if (step == SETUP_STEP) last else step - 1 }
+    when {
+        step < ACCOUNT_STEP -> IntroPage(
+            page = step,
+            onNext = { step = if (step == ACCOUNT_STEP - 1 && !app.cloud.available) SETUP_STEP else step + 1 },
+            onSkip = { step = if (app.cloud.available) ACCOUNT_STEP else SETUP_STEP },
+        )
+        step == ACCOUNT_STEP -> AccountPage(onDone = { step = SETUP_STEP })
+        else -> SetupStep()
+    }
+}
+
+private const val ACCOUNT_STEP = 3
+private const val SETUP_STEP = 4
+
+/**
+ * The last step of the welcome. It asks for two things only: what to call the first sheet
+ * and which currency to use.
+ */
+@Composable
+private fun SetupStep() {
     val app = LocalContainer.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -96,8 +124,9 @@ fun OnboardingScreen() {
             .padding(horizontal = 24.dp, vertical = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        KharchaLogo(112.dp)
-        Gap(18.dp)
+        // Kept small so the whole page, down to "Try with sample data", fits without scrolling.
+        KharchaLogo(72.dp)
+        Gap(14.dp)
         Text("Kharcha", style = MaterialTheme.typography.displayMedium)
         Gap(6.dp)
         Text(
@@ -108,7 +137,7 @@ fun OnboardingScreen() {
         )
         Gap(28.dp)
 
-        Promise(Ic.phone_android, MaterialShapes.Cookie9Sided, "Stays on this phone", "No account, no sign-up, no server. Your money is your business.")
+        Promise(Ic.phone_android, MaterialShapes.Cookie9Sided, "Stays on this phone", "Your own sheets are never uploaded. Only a Mandli you join is shared.")
         Promise(Ic.workspace_premium, MaterialShapes.Sunny, "Everything is unlocked", "Unlimited sheets, repeats, pictures, stats, export. Nothing to buy.")
         Promise(Ic.currency_exchange, MaterialShapes.Clover4Leaf, "Any currency", "Each sheet has its own, and items in other currencies are converted.")
         Gap(22.dp)

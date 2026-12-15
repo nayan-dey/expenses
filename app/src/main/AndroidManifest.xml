@@ -2,9 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!--
-      Kharcha is local first: everything is stored on this phone and there is no account or
-      server. The app goes online for ONE thing only: downloading currency exchange rates
-      (data/RatesRepository.kt). Nothing is ever uploaded. Rates can be switched off in the app.
+      Kharcha is local first: your own sheets are stored on this phone and are never uploaded.
+      The app goes online for two things: downloading currency exchange rates
+      (data/RatesRepository.kt), and Mandli, the groups that share expenses between phones,
+      which needs a Google sign-in (data/Cloud.kt). Without a sign-in only the rates are fetched.
     -->
     <uses-permission android:name="android.permission.INTERNET" />
 
