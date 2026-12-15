@@ -574,7 +574,14 @@ fun MandliScreen(key: MandliRoute) {
                 entries.forEachIndexed { index, entry ->
                     val share = entry.shares[me] ?: 0L
                     val wait = if (entry.waiting) " · waiting to send" else ""
-                    GroupItem(index, entries.size, onClick = { if (entry.settle) removing = entry else nav.go(MandliEntryRoute(mandli.id, entry.id)) }) {
+                    GroupItem(index, entries.size, onClick = {
+                        when {
+                            !entry.settle -> nav.go(MandliEntryRoute(mandli.id, entry.id))
+                            entry.by == me -> removing = entry
+                            // Somebody else recorded this payment: only they can take it back.
+                            else -> messenger.show("Only ${mandli.nameOf(entry.by, me)}, who recorded this payment, can remove it.")
+                        }
+                    }) {
                         if (entry.settle) {
                             val receiver = entry.shares.keys.firstOrNull().orEmpty()
                             RowContent(

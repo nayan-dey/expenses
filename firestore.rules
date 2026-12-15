@@ -4,7 +4,7 @@ rules_version = '2';
 // Paste this into Firebase Console, Firestore Database, Rules, whenever it changes.
 //
 // In short: you must be signed in for everything; only the members of a Mandli can see it and
-// its expenses; and anybody who knows a Mandli's join code can add themselves, and only themselves.
+// its expenses; only the person who added an expense can change or delete it; and anybody who knows a Mandli's join code can add themselves, and only themselves.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -49,10 +49,21 @@ service cloud.firestore {
           && request.auth.uid in request.resource.data.memberIds)
       );
 
-      // Expenses and payments: members only.
+      // Expenses and payments. Every member can read them and add one under their own name.
+      // Only the person who added an entry can change it or hide it ("deleted" is a change),
+      // and nobody can erase one for good or pass it off as somebody else's.
       match /entries/{entryId} {
-        allow read, write: if signedIn()
-          && request.auth.uid in get(/databases/$(database)/documents/mandlis/$(mandliId)).data.memberIds;
+        function inMandli() {
+          return signedIn()
+            && request.auth.uid in get(/databases/$(database)/documents/mandlis/$(mandliId)).data.memberIds;
+        }
+
+        allow read: if inMandli();
+        allow create: if inMandli() && request.resource.data.by == request.auth.uid;
+        allow update: if inMandli()
+          && resource.data.by == request.auth.uid
+          && request.resource.data.by == request.auth.uid;
+        allow delete: if false;
       }
     }
   }

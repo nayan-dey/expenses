@@ -89,6 +89,27 @@ fun MandliEntryScreen(key: MandliEntryRoute) {
     }
 
     val currency = mandli.currency
+    // Only the person who added an expense may change or delete it. The database refuses anyone else too.
+    if (existing != null && existing.by != me) {
+        ScreenColumn {
+            AppBar(onBack = { nav.back() }, title = "Expense", subtitle = mandli.name, eye = false)
+            KGroup {
+                SettingRow(0, 4, "Amount", icon = Ic.payments, value = Money.format(existing.amount, currency))
+                SettingRow(1, 4, "What was it for", value = existing.note.ifBlank { "Expense" })
+                SettingRow(2, 4, "Date", icon = Ic.calendar_month, value = Dates.medium(existing.at))
+                SettingRow(3, 4, "Who paid", value = mandli.nameOf(existing.paidBy, me))
+            }
+            SectionHeader("Split between")
+            KGroup {
+                val parts = existing.shares.entries.sortedBy { it.key }
+                parts.forEachIndexed { index, (uid, share) ->
+                    SettingRow(index, parts.size, mandli.nameOf(uid, me), value = Money.format(share, currency))
+                }
+            }
+            Foot("Added by ${mandli.nameOf(existing.by, me)}. Only the person who added an expense can change or delete it. If it is wrong, ask them.")
+        }
+        return
+    }
     // Everyone who can be on this bill: today's members, plus anyone already on it who has since left.
     val people = remember(mandli, existing) {
         val extra = existing?.let { entry -> (entry.shares.keys + entry.paidBy).filter { uid -> mandli.members.none { it.uid == uid } } }.orEmpty()
