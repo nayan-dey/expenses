@@ -215,6 +215,13 @@ class WalkthroughTest {
         }
         step("02 start with sample data") {
             scrollAndTap("Try with sample data")
+            // The tour opens by itself the first time home is shown: go through its four cards.
+            find(By.pkg(app).text("A sheet is a notebook"), 20000) ?: error("the tour did not open")
+            pause(800); shot("02a-tour-sheets")
+            tapExact("Next"); pause(700); shot("02b-tour-add")
+            tapExact("Next"); pause(700); shot("02c-tour-charts")
+            tapExact("Next"); pause(700); shot("02d-tour-groups")
+            tapExact("Got it"); pause(900)
             device.wait(Until.hasObject(By.pkg(app).desc("Settings")), 20000)
             pause(2500)
             shot("02-home")

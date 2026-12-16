@@ -32,6 +32,7 @@ import com.kharcha.app.ui.components.AppBar
 import com.kharcha.app.ui.components.ChoiceSheet
 import com.kharcha.app.ui.components.CurrencySheet
 import com.kharcha.app.ui.components.Btn
+import com.kharcha.app.ui.onboarding.TourSheet
 import com.kharcha.app.ui.components.BtnSize
 import com.kharcha.app.ui.components.Gap
 import com.kharcha.app.ui.components.IconTile
@@ -77,6 +78,7 @@ fun SettingsScreen() {
     val settings by app.settings.settings.collectAsStateWithLifecycle()
     val now = rememberNow()
     var sortOpen by remember { mutableStateOf(false) }
+    var touring by remember { mutableStateOf(false) }
     var currencyOpen by remember { mutableStateOf(false) }
     val preferred = settings.preferredCurrency.ifBlank { Currencies.ofPhone() }
     val messenger = LocalMessenger.current
@@ -157,9 +159,10 @@ fun SettingsScreen() {
         Gap(14.dp)
 
         KGroup {
-            SettingRow(0, 2, "About", icon = Ic.info, iconColor = Color(0xFF6C7CF5), onClick = { nav.go(AboutRoute) })
+            SettingRow(0, 3, "How Kharcha works", icon = Ic.lightbulb, iconColor = Color(0xFFF5B942), subtitle = "The short tour: sheets, adding, charts, groups", onClick = { touring = true })
+            SettingRow(1, 3, "About", icon = Ic.info, iconColor = Color(0xFF6C7CF5), onClick = { nav.go(AboutRoute) })
             SettingRow(
-                1, 2, "App settings", icon = Ic.settings, iconColor = Color(0xFF8E8E93),
+                2, 3, "App settings", icon = Ic.settings, iconColor = Color(0xFF8E8E93),
                 subtitle = "Permissions, notifications and storage, in Android's settings",
                 external = true,
                 onClick = {
@@ -170,6 +173,8 @@ fun SettingsScreen() {
             )
         }
     }
+
+    if (touring) TourSheet(onDone = { touring = false })
 
     if (sortOpen) {
         ChoiceSheet(

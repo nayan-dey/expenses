@@ -320,6 +320,8 @@ data class Settings(
     val dynamicColor: Boolean = false,
     val sheetSort: SheetSort = SheetSort.EDITED,
     val sheetsCollapsed: Boolean = false,
+    /** The tour ("How Kharcha works") has been shown once on the home screen. */
+    val tourSeen: Boolean = false,
     /** The currency new sheets start with, and the one the "all sheets" total is shown in. */
     val preferredCurrency: String = "",
     /** Hide every amount behind dots. */
