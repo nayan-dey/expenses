@@ -393,6 +393,8 @@ fun SheetScreen(key: SheetRoute) {
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 14.dp),
+                onSwipeUp = { nav.go(ItemRoute(sheet.id, kind = "INCOME")) },
+                swipeUpLabel = "New income",
             ) {
                 IconBtn(Ic.filter_list, if (filter.active) "Filters, ${filter.count} on" else "Filters", { filtersOpen = true }, dot = filter.active)
                 IconBtn(

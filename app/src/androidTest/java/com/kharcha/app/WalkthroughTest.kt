@@ -235,6 +235,15 @@ class WalkthroughTest {
         }
 
         // ---- a sheet ----
+        step("04b drag the + up for income") {
+            goHome()
+            val plus = find(By.pkg(app).desc("New item"), 3000) ?: error("no + button")
+            val at = plus.visibleCenter
+            device.swipe(at.x, at.y, at.x, at.y - 420, 40)
+            pause(1800)
+            shot("04b-income-gesture")
+            back()
+        }
         step("05 a sheet") { openSheet(); shot("05-sheet") }
         step("06 the sheet, further down") { swipeUp(); shot("06-sheet-list") }
         step("07 period picker") { openSheet(); tapDesc("Period:"); pause(1200); shot("07-period"); tapExact("This month"); pause(1500); shot("08-sheet-month") }
