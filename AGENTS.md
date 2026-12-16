@@ -148,6 +148,7 @@ every button having been pressed. Nothing has been tried on a real phone by an a
 | Look: six typefaces, text size, six accent colours, pure black, corner style | Seen |
 | Receipt scanning that fills in the form | Not started (see section 10) |
 | Intro pages on first start (three pages, "Skip"), then "Continue with Google" or "Skip for now", then the first-sheet form | Written |
+| The tour ("How Kharcha works"): four cards on what a sheet is, adding, the charts and groups; opens once on home, and from Settings | Written |
 | Google sign-in (only for Mandli), account screen: UPI address to share, sign out, delete the account | Written, never run by anybody signed in (the robot cannot sign in) |
 | Mandli: a group that shares expenses across phones. Create, join by six-letter code or QR scan, invite sheet with QR, and the QR with the code on the group's own page | Written; the owner has made one and added expenses on his phone |
 | Mandli expenses: who paid, split between any of the members equally or by typed amounts, edit, delete with undo | Written, never run; the sums are covered by `MandliTest` |
@@ -199,6 +200,8 @@ Do not reopen these unless the owner does.
 - **No mascot.** Gullu, the money-pot mascot, was removed everywhere at his request on 2026-12-16
   ("it's no use"). Home leads with graphs of daily spending and where the money goes instead.
   Do not bring a mascot back.
+- **New users must understand sheets fast** (2026-12-16). The tour says it in one card, in plain
+  words ("a sheet is a notebook"). Keep it to a few cards, one idea each, always skippable.
 - **Settings does not boast.** No "everything is unlocked" card. It was removed at his request.
 - **Hiding amounts is one tap from anywhere, and showing them needs proof.** The eye sits in
   every top bar. Showing amounts again asks for a fingerprint, face or PIN. (He asked for the
@@ -584,6 +587,7 @@ Remove each one when it is answered, and record the answer in the right section.
 
 Newest first. One line per change to this file.
 
+- 2026-12-16: the tour (`ui/onboarding/Tour.kt`, `Settings.tourSeen`).
 - 2026-12-16: quick add: drag the + up for income (`ActionDock`), launcher shortcuts (`platform/Shortcuts.kt`).
 - 2026-12-16: Mandli is called "Groups" on screen; the QR and code are on the group's page.
 - 2026-12-16: Gullu the mascot removed everywhere (home, habit screen, intro, widgets,
