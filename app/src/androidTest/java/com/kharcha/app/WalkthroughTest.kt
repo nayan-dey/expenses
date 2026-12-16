@@ -203,7 +203,7 @@ class WalkthroughTest {
         step("01 intro pages") {
             shot("01-intro")
             tapExact("Next"); shot("01b-intro-mandli")
-            tapExact("Next"); shot("01c-intro-gullu")
+            tapExact("Next"); shot("01c-intro-habit")
             tapExact("Get started"); pause(1200)
             // The sign-in page only exists in a build that has a cloud project.
             if (find(By.pkg(app).text("Skip for now"), 2500) != null) {

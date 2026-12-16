@@ -12,12 +12,11 @@ import com.kharcha.app.core.util.Calc
 import com.kharcha.app.core.util.Dates
 import com.kharcha.app.data.Seed
 import com.kharcha.app.domain.GEMS_PER_REPAIR
-import com.kharcha.app.domain.Mood
 import com.kharcha.app.domain.Streak
 import com.kharcha.app.domain.dues
 import com.kharcha.app.domain.gems
 import com.kharcha.app.domain.homeDashboard
-import com.kharcha.app.domain.moodOf
+import com.kharcha.app.domain.streakLine
 import com.kharcha.app.domain.repairOffer
 import com.kharcha.app.domain.streak
 import com.kharcha.app.platform.SlotKind
@@ -205,13 +204,13 @@ class LogicTest {
     }
 
     @Test
-    fun theMascotsMoodFollowsTheDay() {
+    fun theWordsAboutTodayFollowTheDay() {
         fun streak(current: Int, today: Boolean) = Streak(current, current, today, List(7) { false }, current)
-        assertEquals(Mood.HAPPY, moodOf(streak(2, true), 10, null))
-        assertEquals(Mood.PARTY, moodOf(streak(7, true), 10, null))
-        assertEquals(Mood.WAITING, moodOf(streak(2, false), 10, null))
-        assertEquals(Mood.WORRIED, moodOf(streak(2, false), 21, null))
-        assertEquals(Mood.SAD, moodOf(loggedOn(2, 3, 4).streak(noon), 10, loggedOn(2, 3, 4).repairOffer(noon)))
+        assertEquals("Logged. 2 days and counting.", streakLine(streak(2, true), 10, null, 0))
+        assertEquals("7 days in a row. That is a milestone.", streakLine(streak(7, true), 10, null, 0))
+        assertTrue(streakLine(streak(2, false), 10, null, 0).startsWith("Log anything"))
+        assertTrue(streakLine(streak(2, false), 21, null, 0).startsWith("It is getting late"))
+        assertTrue(streakLine(loggedOn(2, 3, 4).streak(noon), 10, loggedOn(2, 3, 4).repairOffer(noon), 0).contains("streak broke"))
     }
 
     // ---- reminders through the day ----

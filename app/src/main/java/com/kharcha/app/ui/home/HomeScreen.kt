@@ -38,8 +38,6 @@ import com.kharcha.app.core.util.Dates
 import com.kharcha.app.data.between
 import com.kharcha.app.domain.homeDashboard
 import com.kharcha.app.domain.gems
-import com.kharcha.app.domain.mascotLine
-import com.kharcha.app.domain.moodOf
 import com.kharcha.app.domain.quickLook
 import com.kharcha.app.domain.repairOffer
 import com.kharcha.app.ui.components.Chip
@@ -130,11 +128,8 @@ fun HomeScreen() {
         data.overview(data.liveSheets, preferred, now) { from -> app.rates.rate(from, preferred, rates) }
     }
     val look = remember(data, rates, preferred, now) { data.quickLook(now, preferred) { from -> rates.between(from, preferred) } }
-    // The dashboard: the charts' numbers, and Gullu's mood for the day.
+    // The dashboard: the charts' numbers.
     val dash = remember(data, rates, preferred, now) { data.homeDashboard(now, preferred) { from -> rates.between(from, preferred) } }
-    val repair = remember(data, now) { data.repairOffer(now) }
-    val gems = remember(data) { data.gems().balance }
-    val mood = moodOf(look.streak, Dates.dateTimeOf(now).hour, repair)
     /** Which of the seven day-bars is picked. 6 is today. */
     var pickedDay by rememberSaveable { mutableStateOf(6) }
     val liveItems = remember(data.items) { data.items.count { it.deletedAt == null } }
@@ -229,17 +224,6 @@ fun HomeScreen() {
                 }
 
                 else -> {
-                    // Gullu first: has today been logged?
-                    item(key = "gullu") {
-                        GulluCard(
-                            mood = mood,
-                            line = mascotLine(mood, look.streak, repair, gems),
-                            logged = look.streak.today,
-                            onOpen = { nav.go(HabitRoute) },
-                            onAdd = { newest?.let { nav.go(ItemRoute(it.id)) } },
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                        )
-                    }
                     item(key = "overview") {
                         HeroCard(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
@@ -269,7 +253,21 @@ fun HomeScreen() {
                         }
                     }
 
-                    // Straight to a sheet, without scrolling past the charts.
+                    // The two pictures that matter most sit right under the total: what each of the
+                    // last seven days cost, and where this month's money went. Left out until there
+                    // is something to draw.
+                    if (!dash.empty) {
+                        item(key = "dash-week") {
+                            WeekCard(dash, preferred, pickedDay, { pickedDay = it }, Modifier.padding(horizontal = 16.dp, vertical = 5.dp))
+                        }
+                        if (dash.categories.isNotEmpty()) {
+                            item(key = "dash-categories") {
+                                CategoriesCard(dash, preferred, onOpen = { newest?.let { nav.go(StatsRoute(it.id)) } }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 5.dp))
+                            }
+                        }
+                    }
+
+                    // Straight to a sheet.
                     if (sheets.size > 1) {
                         item(key = "jump") {
                             ChipRow(Modifier.padding(vertical = 4.dp)) {
@@ -366,19 +364,8 @@ fun HomeScreen() {
                             }
                         }
                     }
-                    // The month in pictures. Left out until there is something to draw.
+                    // The rest of the month in pictures: against last month, and how it was paid.
                     if (!dash.empty) {
-                        item(key = "dash-title") {
-                            Text("This month", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 22.dp, end = 16.dp, top = 14.dp, bottom = 4.dp))
-                        }
-                        item(key = "dash-week") {
-                            WeekCard(dash, preferred, pickedDay, { pickedDay = it }, Modifier.padding(horizontal = 16.dp, vertical = 5.dp))
-                        }
-                        if (dash.categories.isNotEmpty()) {
-                            item(key = "dash-categories") {
-                                CategoriesCard(dash, preferred, onOpen = { newest?.let { nav.go(StatsRoute(it.id)) } }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 5.dp))
-                            }
-                        }
                         if (dash.month > 0L || dash.lastMonthByNow > 0L) {
                             item(key = "dash-month") {
                                 MonthCard(dash, preferred, Modifier.padding(horizontal = 16.dp, vertical = 5.dp))

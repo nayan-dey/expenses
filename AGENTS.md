@@ -127,7 +127,7 @@ every button having been pressed. Nothing has been tried on a real phone by an a
 | Print a sheet or save it as PDF | Written, cannot be tested on an emulator |
 | App lock (fingerprint, face or PIN), block screenshots, sensitive mode | Written, lock cannot be tested on an emulator |
 | The eye that hides amounts is in every top bar; showing them again asks for a fingerprint or PIN | Seen in the bars; the prompt cannot be tested on an emulator |
-| Home dashboard: Gullu, last 7 days as bars, this month by category (ring), against last month, how it was paid | Seen |
+| Home dashboard: last 7 days as bars and this month by category (ring) right under the total; further down, against last month and how it was paid | Seen (in the old order) |
 | Light and dark theme, phone (wallpaper) colours, haptics | Seen |
 | Six launcher icons to choose from | Written |
 | Friends: split a bill (who paid, split with), who owes whom, settle up, remind | Seen |
@@ -139,12 +139,11 @@ every button having been pressed. Nothing has been tried on a real phone by an a
 | Insights: last 7 or 30 days against the stretch before, with what a change is worth | Seen |
 | "Ask Gemini": a summary you read first, then share with Gemini or any app | Written, the hand-over cannot be tested on an emulator |
 | Daily streak drawn as a tree that grows through six stages; its leaves go dry until today is logged | Seen |
-| Gullu, an animated mascot whose mood follows the day (app, widgets, notifications) | Seen in the app (happy only); widgets and notifications not seen |
 | Gems: earned by logging, spent to bring back a streak broken in the last 3 days | Seen (the count); buying a day back is covered by tests only |
 | Saving and investing goals: target, monthly amount, "done for this month" | Seen |
 | Reminders one, three or six times a day (weekly round-up on Sundays, monthly on the 1st) | Screen seen; timing cannot be tested on an emulator |
 | Daily automatic backup to Downloads/Kharcha (Android 10 and newer) | Written, not seen running |
-| Four home-screen widgets: "today" and "this month" (2 by 2), wide (4 by 2) and large (4 by 4) with Gullu and the tree | Written, not seen on a home screen |
+| Four home-screen widgets: "today" and "this month" (2 by 2), wide (4 by 2) and large (4 by 4) with the tree | Written, not seen on a home screen |
 | Look: six typefaces, text size, six accent colours, pure black, corner style | Seen |
 | Receipt scanning that fills in the form | Not started (see section 10) |
 | Intro pages on first start (three pages, "Skip"), then "Continue with Google" or "Skip for now", then the first-sheet form | Written |
@@ -190,8 +189,11 @@ Do not reopen these unless the owner does.
   and a family member: the family member is not a "friend who owes", their part is his to pay.
 - **Its own style, as engaging as possible.** The iOS app was only a starting point for the
   features; the owner never asked for its look. Keep Material 3 Expressive as the building
-  blocks, and make the app feel alive: a mascot, charts on the home screen, gems and streaks in
-  the spirit of Duolingo. (Do not copy Duolingo's owl or artwork either: Gullu is our own.)
+  blocks, and make the app feel alive: charts on the home screen, gems and streaks in
+  the spirit of Duolingo (never its artwork).
+- **No mascot.** Gullu, the money-pot mascot, was removed everywhere at his request on 2026-12-16
+  ("it's no use"). Home leads with graphs of daily spending and where the money goes instead.
+  Do not bring a mascot back.
 - **Settings does not boast.** No "everything is unlocked" card. It was removed at his request.
 - **Hiding amounts is one tap from anywhere, and showing them needs proof.** The eye sits in
   every top bar. Showing amounts again asks for a fingerprint, face or PIN. (He asked for the
@@ -243,27 +245,21 @@ The identity is **"iris and marigold on ink"**. Tokens live in
 - **The tree** (`ui/habit/Tree.kt`): the streak as a plant in six stages, at 0, 1, 3, 7, 14 and
   30 days. It is an illustration, drawn by hand like the charts. Until today is logged its
   leaves are drawn dry ("thirsty").
-- **Gullu** (`platform/HabitArt.kt`, moved by `ui/habit/Mascot.kt`): the mascot, a round marigold
-  money pot ("gullak" is Hindi for a clay piggy bank) with a coin slot, eyes and five moods:
-  happy, party, waiting, worried, sad (`domain/Habit.kt` decides which). It hops when the day
-  is logged and breathes and blinks while it waits. It is drawn ONCE, with Android's own
-  Canvas, so the app, the widgets and the notifications all show the same picture. It is our
-  own character: never make it resemble another app's mascot.
 - **The home dashboard** (`ui/home/DashboardCards.kt`, sums in `domain/Dashboard.kt`): one card
-  per question, each answered with a picture. Gullu (is today logged?), bars for the last
-  seven days, a ring for this month by category, this month against the same day of last
-  month, and one bar cut by the way of paying. Sheet names sit as chips above them so a sheet
-  is still one tap away.
+  per question, each answered with a picture. Bars for the last seven days and a ring for
+  this month by category come first, right under the total; this month against the same day of
+  last month and one bar cut by the way of paying come after the streak, friends and group
+  cards. Sheet names sit as chips so a sheet is still one tap away.
 - **Widgets** cannot use Compose or the theme: they are XML layouts (`res/layout/widget_*.xml`)
-  in fixed brand colours, filled in by `platform/Widgets.kt`. Gullu and the tree reach them as
-  bitmaps from `platform/HabitArt.kt`.
+  in fixed brand colours, filled in by `platform/Widgets.kt`. The tree reaches them as a
+  bitmap from `platform/HabitArt.kt`.
 - **The mark**: a ring chart with one slice lifted out. Launcher icon:
   `res/drawable/ic_launcher_foreground*.xml`; in the app: `KharchaLogo` in `Basics.kt`.
 
 Rules:
 
 - Use Google's real Material components. `ui/components/` only picks a component and fills its
-  slots; it draws nothing by hand except the three charts, the logo, the streak tree and Gullu,
+  slots; it draws nothing by hand except the three charts, the logo and the streak tree,
   which Material has no component for.
 - Inside a list operation (`map`, `joinToString`, `remember { }`) a composable such as `money()`
   cannot be called. Read `LocalSensitive.current` once outside and use `Money.format` inside.
@@ -336,11 +332,11 @@ One Gradle project at the repo root, single `app` module, package `com.kharcha.a
 | `data/RatesRepository.kt`, `ImageStore.kt`, `Seed.kt` | Exchange rates; receipt pictures; default categories and sample data |
 | `domain/Summaries.kt` | Pure sums: totals, day groups, filters, search, stats, trends, budget, who owes whom, the streak |
 | `domain/Guess.kt` | Guessing the category and the way of paying from the words of a note |
-| `domain/Habit.kt` | The tree's stages, gems, bringing a broken streak back, Gullu's mood and words |
+| `domain/Habit.kt` | The tree's stages, gems, bringing a broken streak back, the words about today |
 | `domain/Dashboard.kt` | The sums behind the home screen's charts |
 | `domain/Splits.kt` | The sums of an equal split: heads (you, friends, people you pay for) and each friend's part |
 | `domain/Insights.kt` | The "where could I save" rules, the text for Ask Gemini, the quick look used by home, widgets and the reminder |
-| `platform/` | Android-only bits: app lock, launcher icon switch, printing, sharing, the alarm and notifications (`Reminders`, `Nudges`), automatic and one-tap backup (`AutoExport`), widgets (`Widgets`), Gullu and the tree as pictures (`HabitArt`) |
+| `platform/` | Android-only bits: app lock, launcher icon switch, printing, sharing, the alarm and notifications (`Reminders`, `Nudges`), automatic and one-tap backup (`AutoExport`), widgets (`Widgets`), the tree as a picture (`HabitArt`) |
 | `ui/<screen>/` | One folder per group of screens |
 | `ui/components/`, `ui/theme/`, `ui/icons/` | The design system |
 | `ui/nav/` | Routes (one key per screen), the `Navigator`, snackbar messages |
@@ -583,6 +579,8 @@ Remove each one when it is answered, and record the answer in the right section.
 
 Newest first. One line per change to this file.
 
+- 2026-12-16: Gullu the mascot removed everywhere (home, habit screen, intro, widgets,
+  notifications); the week bars and the category ring moved up under the total. Sections 3 to 6.
 - 2026-12-15: only the person who added a Mandli entry can change or delete it (`firestore.rules`,
   read-only view of other people's expenses). The owner must publish the new rules.
 - 2026-12-15: `app/google-services.json` added (project `kharcha-193ab`, both app ids); the

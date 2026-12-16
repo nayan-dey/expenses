@@ -23,10 +23,8 @@ import com.kharcha.app.core.util.Money
 import com.kharcha.app.data.KharchaJson
 import com.kharcha.app.data.between
 import com.kharcha.app.data.rescueAppData
-import com.kharcha.app.domain.Mood
 import com.kharcha.app.domain.QuickLook
 import com.kharcha.app.domain.gems
-import com.kharcha.app.domain.moodOf
 import com.kharcha.app.domain.quickLook
 import com.kharcha.app.domain.repairOffer
 import com.kharcha.app.domain.titleOf
@@ -39,14 +37,14 @@ enum class WidgetKind { TODAY, MONTH, WIDE, LARGE }
 /**
  * The home-screen widgets. A widget is drawn by the launcher, not by the app, so it cannot
  * use Compose: it is a small XML layout (res/layout/widget_*.xml) that the app fills in.
- * Pictures (Gullu, the tree) are handed over as bitmaps drawn by platform/HabitArt.kt.
+ * The tree picture is handed over as a bitmap drawn by platform/HabitArt.kt.
  *
  *   TodayWidget (2 by 2): what you spent today, this month, your streak, and a + button.
  *   MonthWidget (2 by 2): this month's spending against your budget, and what friends owe you.
- *   WideWidget  (4 by 2): Gullu in today's mood, today's spending, the streak tree, a + button.
+ *   WideWidget  (4 by 2): today's spending, the streak tree, a + button.
  *   LargeWidget (4 by 4): all of that, plus the budget bar, the week, gems and the latest items.
  *
- * Until today is logged, the tree is drawn with dry leaves and Gullu waits (then worries, in
+ * Until today is logged, the tree is drawn with dry leaves (in
  * the evening). At midnight an unlogged day ends the streak and the tree goes back to a seed.
  */
 object Widgets {
@@ -88,7 +86,6 @@ object Widgets {
     private class State(
         val look: QuickLook,
         val hidden: Boolean,
-        val mood: Mood,
         val gems: Int,
         val latest: List<Line>,
     )
@@ -127,7 +124,6 @@ object Widgets {
         return State(
             look = look,
             hidden = settings.sensitive,
-            mood = moodOf(look.streak, Dates.dateTimeOf(now).hour, data.repairOffer(now)),
             gems = data.gems().balance,
             latest = latest,
         )
@@ -219,10 +215,9 @@ object Widgets {
         }
     }
 
-    /** Gullu and the tree, shared by the two bigger widgets. */
-    private fun RemoteViews.pictures(context: Context, state: State, mascotDp: Int, treeDp: Int) {
+    /** The tree, shared by the two bigger widgets. */
+    private fun RemoteViews.pictures(context: Context, state: State, treeDp: Int) {
         val streak = state.look.streak
-        setImageViewBitmap(R.id.widget_art, HabitArt.mascot(state.mood, px(context, mascotDp)))
         // Dry leaves while today is still open; watered by logging something.
         setImageViewBitmap(R.id.widget_tree, HabitArt.tree(treeStage(streak.current), thirsty = !streak.today && streak.current > 0, px = px(context, treeDp)))
     }
@@ -230,7 +225,7 @@ object Widgets {
     private fun wideViews(context: Context, state: State): RemoteViews {
         val look = state.look
         return RemoteViews(context.packageName, R.layout.widget_wide).apply {
-            pictures(context, state, mascotDp = 68, treeDp = 46)
+            pictures(context, state, treeDp = 46)
             setTextViewText(R.id.widget_amount, amount(state, look.today))
             setTextViewText(R.id.widget_sub, budgetText(state))
             setTextViewText(R.id.widget_streak, streakText(look))
@@ -243,7 +238,7 @@ object Widgets {
     private fun largeViews(context: Context, state: State): RemoteViews {
         val look = state.look
         return RemoteViews(context.packageName, R.layout.widget_large).apply {
-            pictures(context, state, mascotDp = 64, treeDp = 64)
+            pictures(context, state, treeDp = 64)
             setTextViewText(R.id.widget_amount, amount(state, look.today))
             setTextViewText(
                 R.id.widget_sub,
@@ -303,7 +298,7 @@ class TodayWidget : KharchaWidget(WidgetKind.TODAY)
 /** "This month" widget: spending against the budget, and what friends owe. */
 class MonthWidget : KharchaWidget(WidgetKind.MONTH)
 
-/** Wide widget: Gullu, today, the streak tree. */
+/** Wide widget: today and the streak tree. */
 class WideWidget : KharchaWidget(WidgetKind.WIDE)
 
 /** Large widget: the whole day at a glance. */

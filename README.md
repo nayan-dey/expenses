@@ -35,7 +35,7 @@ releases and Google Play.
   you paid, as charts on the first screen.
 - **Insights**: where the last week or month went and what a small change would save, with a
   summary you can hand to Gemini.
-- **A daily habit**: Gullu the mascot, a streak drawn as a tree that grows, gems that can bring
+- **A daily habit**: a streak drawn as a tree that grows, gems that can bring
   a broken streak back, reminders through the day, saving and investing goals, and four
   home-screen widgets.
 - **Your look**: light, dark or pure black, six accent colours, six typefaces, text size.
