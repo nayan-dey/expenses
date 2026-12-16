@@ -492,6 +492,9 @@ fun HomeScreen() {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 14.dp),
+            // Tap is an expense; dragging the + up is money coming in.
+            onSwipeUp = { newest?.let { nav.go(ItemRoute(it.id, kind = "INCOME")) } },
+            swipeUpLabel = "New income",
         ) {
             IconBtn(
                 if (searching) Ic.close else Ic.search,

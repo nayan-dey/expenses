@@ -184,6 +184,10 @@ fun KharchaRoot(container: AppContainer, onThemeResolved: (dark: Boolean) -> Uni
                                 val sheet = container.ledger.current.liveSheets.maxByOrNull { it.editedAt }
                                 if (sheet != null) nav.go(ItemRoute(sheet.id))
                             }
+                            Launch.NEW_INCOME -> {
+                                val sheet = container.ledger.current.liveSheets.maxByOrNull { it.editedAt }
+                                if (sheet != null) nav.go(ItemRoute(sheet.id, kind = "INCOME"))
+                            }
                             Launch.INSIGHTS -> nav.go(InsightsRoute)
                             Launch.HABIT -> nav.go(HabitRoute)
                         }

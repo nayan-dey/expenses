@@ -8,6 +8,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.kharcha.app.platform.Shortcuts
 import com.kharcha.app.ui.KharchaRoot
 
 /**
@@ -26,6 +27,7 @@ class MainActivity : ComponentActivity() {
         // Keep the splash screen until the data file has been read.
         splash.setKeepOnScreenCondition { !container.loaded.value }
         route(intent)
+        Shortcuts.install(this)
         setContent {
             KharchaRoot(
                 container = container,
