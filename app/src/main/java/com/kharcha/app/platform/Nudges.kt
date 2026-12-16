@@ -16,6 +16,7 @@ import java.time.LocalTime
 /** Where a notification or a widget tap should land in the app. MainActivity reads these. */
 object Launch {
     const val NEW_ITEM = "com.kharcha.app.NEW_ITEM"
+    const val NEW_INCOME = "com.kharcha.app.NEW_INCOME"
     const val INSIGHTS = "com.kharcha.app.INSIGHTS"
     const val HABIT = "com.kharcha.app.HABIT"
     const val OPEN = "com.kharcha.app.OPEN"

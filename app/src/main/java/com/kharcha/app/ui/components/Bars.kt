@@ -3,6 +3,8 @@
 package com.kharcha.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -25,13 +27,21 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.heading
@@ -174,24 +184,63 @@ fun ActionDock(
     onAdd: () -> Unit,
     addLabel: String,
     modifier: Modifier = Modifier,
+    /**
+     * The quick gesture: drag the + upwards and let go. The button follows the finger and its
+     * icon turns into an arrow once it is far enough. Null = the button only taps.
+     */
+    onSwipeUp: (() -> Unit)? = null,
+    swipeUpLabel: String = "",
     content: @Composable RowScope.() -> Unit,
 ) {
     val haptics = rememberHaptics()
+    val swipe by rememberUpdatedState(onSwipeUp)
+    /** How far the + has been dragged up, in pixels. */
+    var pull by remember { mutableFloatStateOf(0f) }
+    val reach = with(LocalDensity.current) { 48.dp.toPx() }
+    val armed = pull >= reach
     val scheme = MaterialTheme.colorScheme
     // Marigold in both themes: the bright accent in the dark theme, its soft container in the light one.
     val dark = KharchaTheme.dark
     HorizontalFloatingToolbar(
         expanded = true,
         floatingActionButton = {
-            FloatingToolbarDefaults.VibrantFloatingActionButton(
-                onClick = {
-                    haptics.click()
-                    onAdd()
-                },
-                containerColor = if (dark) scheme.tertiary else scheme.tertiaryContainer,
-                contentColor = if (dark) scheme.onTertiary else scheme.onTertiaryContainer,
+            // The drag is read on the outer box and the button is moved inside it: if the box
+            // that listens moved too, the finger's position would shift under it.
+            Box(
+                if (onSwipeUp == null) Modifier else Modifier
+                    .pointerInput(Unit) {
+                        detectVerticalDragGestures(
+                            onDragEnd = {
+                                if (pull >= reach) {
+                                    haptics.confirm()
+                                    swipe?.invoke()
+                                }
+                                pull = 0f
+                            },
+                            onDragCancel = { pull = 0f },
+                        ) { change, amount ->
+                            change.consume()
+                            val before = pull
+                            pull = (pull - amount).coerceIn(0f, reach * 1.6f)
+                            if (before < reach && pull >= reach) haptics.click()
+                        }
+                    }
+                    .semantics {
+                        customActions = listOf(CustomAccessibilityAction(swipeUpLabel) { swipe?.invoke(); true })
+                    },
             ) {
-                KIcon(Ic.add, size = 26.dp, contentDescription = addLabel)
+                Box(Modifier.graphicsLayer { translationY = -pull * 0.6f }) {
+                    FloatingToolbarDefaults.VibrantFloatingActionButton(
+                        onClick = {
+                            haptics.click()
+                            onAdd()
+                        },
+                        containerColor = if (dark) scheme.tertiary else scheme.tertiaryContainer,
+                        contentColor = if (dark) scheme.onTertiary else scheme.onTertiaryContainer,
+                    ) {
+                        if (armed) KIcon(Ic.arrow_downward, size = 26.dp, contentDescription = swipeUpLabel) else KIcon(Ic.add, size = 26.dp, contentDescription = addLabel)
+                    }
+                }
             }
         },
         modifier = modifier,

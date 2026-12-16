@@ -103,6 +103,7 @@ every button having been pressed. Nothing has been tried on a real phone by an a
 | All sheets added up in the preferred currency (home hero card) | Seen |
 | Items: expense, income, transfer between sheets | Seen |
 | Amount keypad with a calculator (+ − × ÷) | Seen |
+| Quick add: tap + for an expense, drag + upwards for income (home and a sheet); "Add expense" and "Add income" when the app icon is held on the phone's home screen | Written |
 | The sum typed on the keypad is kept and shown again in the item's details | Seen |
 | Category and "paid with" guessed from the note (your history, category names, a word list) | Seen for the category; "paid with" written |
 | Any currency per item, exchange rate frozen on the item, rate editable per item | Written |
@@ -317,7 +318,7 @@ One Gradle project at the repo root, single `app` module, package `com.kharcha.a
   calls `AppContainer.dailyTick`, which fills in repeats, writes the automatic backup, posts
   the reminder that is due (never the same one twice: `Settings.lastNudge`), redraws the
   widgets and sets the next alarm. `BootReceiver` sets the alarm again after a restart.
-- **Taps from outside** (a widget, a notification) reach `MainActivity` as an intent action
+- **Taps from outside** (a widget, a notification, a launcher shortcut from `platform/Shortcuts.kt`) reach `MainActivity` as an intent action
   listed in `platform/Launch`; `KharchaRoot` then opens the right screen.
 
 | Folder (under `app/src/main/java/com/kharcha/app/`) | Job |
@@ -583,6 +584,7 @@ Remove each one when it is answered, and record the answer in the right section.
 
 Newest first. One line per change to this file.
 
+- 2026-12-16: quick add: drag the + up for income (`ActionDock`), launcher shortcuts (`platform/Shortcuts.kt`).
 - 2026-12-16: Mandli is called "Groups" on screen; the QR and code are on the group's page.
 - 2026-12-16: Gullu the mascot removed everywhere (home, habit screen, intro, widgets,
   notifications); the week bars and the category ring moved up under the total. Sections 3 to 6.
