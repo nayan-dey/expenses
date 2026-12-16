@@ -23,8 +23,6 @@ import androidx.compose.ui.unit.dp
 import com.kharcha.app.core.model.PayMethod
 import com.kharcha.app.core.util.Dates
 import com.kharcha.app.domain.Dashboard
-import com.kharcha.app.domain.MASCOT_NAME
-import com.kharcha.app.domain.Mood
 import com.kharcha.app.ui.components.Bar
 import com.kharcha.app.ui.components.BarChart
 import com.kharcha.app.ui.components.Eyebrow
@@ -37,35 +35,18 @@ import com.kharcha.app.ui.components.RingPart
 import com.kharcha.app.ui.components.Tag
 import com.kharcha.app.ui.components.TagKind
 import com.kharcha.app.ui.components.money
-import com.kharcha.app.ui.habit.Mascot
 import com.kharcha.app.ui.icons.Ic
 import com.kharcha.app.ui.theme.KharchaType
 import kotlin.math.roundToInt
 
 /*
  * The cards of the home dashboard. Each one answers a single question with a picture:
- *   GulluCard      has today been logged?
  *   WeekCard       what did each of the last seven days cost?
  *   CategoriesCard where did this month's money go?
  *   MonthCard      is this month running above or below the last one?
  *   MethodsCard    how was it paid (UPI, cash, card)?
  * The sums come from domain/Dashboard.kt; the charts are ui/components/Charts.kt.
  */
-
-/** Gullu and what it has to say. Tapping it opens the habit screen; the + adds today's first item. */
-@Composable
-fun GulluCard(mood: Mood, line: String, logged: Boolean, onOpen: () -> Unit, onAdd: () -> Unit, modifier: Modifier = Modifier) {
-    KCard(modifier.fillMaxWidth(), onClick = onOpen, padding = 12.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Mascot(mood, size = 64.dp)
-            Column(Modifier.weight(1f)) {
-                Eyebrow(MASCOT_NAME)
-                Text(line, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            }
-            if (!logged) IconBtn(Ic.add, "Add today's spending", onAdd, style = IconBtnStyle.FILLED)
-        }
-    }
-}
 
 /** The last seven days as bars. Tapping a bar shows that day's amount at the top right. */
 @Composable

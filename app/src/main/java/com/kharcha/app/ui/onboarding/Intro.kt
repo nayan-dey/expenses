@@ -38,7 +38,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.kharcha.app.domain.Mood
 import com.kharcha.app.platform.findActivity
 import com.kharcha.app.ui.components.Btn
 import com.kharcha.app.ui.components.BtnSize
@@ -46,7 +45,7 @@ import com.kharcha.app.ui.components.BtnStyle
 import com.kharcha.app.ui.components.Gap
 import com.kharcha.app.ui.components.KharchaLogo
 import com.kharcha.app.ui.components.ShapeIcon
-import com.kharcha.app.ui.habit.Mascot
+import com.kharcha.app.ui.habit.StreakTree
 import com.kharcha.app.ui.icons.Ic
 import com.kharcha.app.ui.nav.LocalContainer
 import kotlinx.coroutines.launch
@@ -56,7 +55,7 @@ private data class Intro(val title: String, val text: String)
 private val intros = listOf(
     Intro("Know where your money goes", "Write down what you spend in a few seconds. Kharcha shows you the month in pictures, so the leaks are easy to see."),
     Intro("Share the house bills", "Make a Mandli with your flatmates or friends. Everyone adds what they paid, and Kharcha works out who pays whom."),
-    Intro("Meet Gullu", "Log something every day and Gullu keeps your streak growing into a tree. Small habit, big difference."),
+    Intro("Build the habit", "Log something every day and your streak grows into a tree. Small habit, big difference."),
 )
 
 /** One of the pages a new install starts with. "Skip" jumps past the rest of them. */
@@ -91,7 +90,7 @@ fun IntroPage(page: Int, onNext: () -> Unit, onSkip: () -> Unit) {
                     when (shown) {
                         0 -> KharchaLogo(168.dp)
                         1 -> ShapeIcon(Ic.groups, size = 176.dp, shape = MaterialShapes.Clover4Leaf)
-                        else -> Mascot(Mood.HAPPY, size = 176.dp)
+                        else -> StreakTree(30, size = 176.dp, thirsty = false)
                     }
                 }
                 Gap(36.dp)

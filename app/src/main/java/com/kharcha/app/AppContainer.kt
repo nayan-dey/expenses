@@ -16,10 +16,8 @@ import com.kharcha.app.platform.AppLock
 import com.kharcha.app.platform.AutoExport
 import com.kharcha.app.platform.Reminders
 import com.kharcha.app.platform.Widgets
-import com.kharcha.app.domain.moodOf
 import com.kharcha.app.domain.repairOffer
 import com.kharcha.app.domain.streak
-import com.kharcha.app.platform.HabitArt
 import com.kharcha.app.platform.dueSlot
 import com.kharcha.app.platform.nudgeFor
 import com.kharcha.app.platform.nudgeSlots
@@ -142,15 +140,8 @@ class AppContainer(context: Context) {
         if (stamp == current.lastNudge) return
         settings.update { it.copy(lastNudge = stamp) }
         val nudge = nudgeFor(slot.kind, ledger.current, current, rates.rates.value, moment) ?: return
-        Reminders.show(appContext, nudge.title, nudge.text, nudge.action, mascotPicture(moment))
+        Reminders.show(appContext, nudge.title, nudge.text, nudge.action)
     }
-
-    /** Gullu's face for a notification, in the mood the day's logging calls for. */
-    fun mascotPicture(moment: Long): android.graphics.Bitmap? = runCatching {
-        val data = ledger.current
-        val mood = moodOf(data.streak(moment), Dates.dateTimeOf(moment).hour, data.repairOffer(moment))
-        HabitArt.mascot(mood, (72 * appContext.resources.displayMetrics.density).toInt().coerceIn(96, 320))
-    }.getOrNull()
 
     /**
      * A wake-up (see platform/Reminders.kt): fill in repeats, write the automatic backup,

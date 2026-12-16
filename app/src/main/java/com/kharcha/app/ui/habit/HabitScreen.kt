@@ -44,8 +44,7 @@ import com.kharcha.app.domain.GEMS_PER_WEEK
 import com.kharcha.app.domain.MAX_REPAIR_DAYS
 import com.kharcha.app.domain.daysToNextStage
 import com.kharcha.app.domain.gems
-import com.kharcha.app.domain.mascotLine
-import com.kharcha.app.domain.moodOf
+import com.kharcha.app.domain.streakLine
 import com.kharcha.app.domain.repairOffer
 import com.kharcha.app.domain.streak
 import com.kharcha.app.domain.treeName
@@ -109,7 +108,7 @@ fun HabitScreen() {
     val tickedToday = today in data.noSpendDays
     val gems = remember(data) { data.gems() }
     val repair = remember(data, now) { data.repairOffer(now) }
-    val mood = moodOf(streak, Dates.dateTimeOf(now).hour, repair)
+    val line = streakLine(streak, Dates.dateTimeOf(now).hour, repair, gems.balance)
     val stage = treeStage(streak.current)
     val next = daysToNextStage(streak.current)
     val currency = settings.preferredCurrency.ifBlank { data.liveSheets.firstOrNull()?.currency ?: Currencies.ofPhone() }
@@ -128,7 +127,8 @@ fun HabitScreen() {
 
         KCard(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth(), padding = 20.dp) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                MascotSays(mood, mascotLine(mood, streak, repair, gems.balance), Modifier.fillMaxWidth())
+                Text(line, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                Gap(8.dp)
                 // Dry leaves until today is logged: it is watered by adding an item.
                 StreakTree(streak.current, size = 150.dp, thirsty = !streak.today && streak.current > 0)
                 Text(

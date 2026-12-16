@@ -69,7 +69,7 @@ fun dueSlot(settings: Settings, now: Long): Slot? {
 
 /**
  * What a reminder says. MAIN is the day's main one (see [dailyNudge]). The others are short
- * prompts in Gullu's voice. Null = say nothing this time: the late "last call" is skipped
+ * prompts. Null = say nothing this time: the late "last call" is skipped
  * when today is already logged, and so is everything else if "quiet once logged" is on.
  */
 fun nudgeFor(kind: SlotKind, data: AppData, settings: Settings, rates: Rates, now: Long): Nudge? {

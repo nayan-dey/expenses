@@ -41,7 +41,7 @@ FRIENDS
 • See who owes whom, settle up, keep money you lent apart from spending
 
 A DAILY HABIT
-• Gullu the mascot, a streak that grows into a tree, gems that rescue a missed day
+• A streak that grows into a tree, gems that rescue a missed day
 • Reminders through the day, saving goals and four home-screen widgets
 
 YOURS

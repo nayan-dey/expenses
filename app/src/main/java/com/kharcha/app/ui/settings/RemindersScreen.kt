@@ -95,7 +95,7 @@ fun RemindersScreen() {
                 },
                 icon = Ic.notifications,
                 iconColor = Color(0xFFF59B42),
-                subtitle = "Notifications from Gullu to log your spending and keep your streak",
+                subtitle = "Notifications to log your spending and keep your streak",
             )
             GroupItem(1, 4) {
                 Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -138,7 +138,7 @@ fun RemindersScreen() {
                     val moment = app.now()
                     val nudge = nudgeFor(dueSlot(settings, moment)?.kind ?: SlotKind.MAIN, app.ledger.current, settings, rates, moment)
                         ?: dailyNudge(app.ledger.current, settings, rates, moment)
-                    Reminders.show(context, nudge.title, nudge.text, nudge.action, app.mascotPicture(moment))
+                    Reminders.show(context, nudge.title, nudge.text, nudge.action)
                 } else {
                     messenger.show("Switch reminders on first, and allow notifications.")
                 }

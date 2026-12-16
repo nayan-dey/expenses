@@ -16,7 +16,6 @@ import androidx.core.content.ContextCompat
 import com.kharcha.app.KharchaApplication
 import com.kharcha.app.MainActivity
 import com.kharcha.app.R
-import android.graphics.Bitmap
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
@@ -81,7 +80,7 @@ object Reminders {
     }
 
     /** Shows the reminder. Tapping it opens the app; `action` says where (see MainActivity). */
-    fun show(context: Context, title: String, text: String, action: String, picture: Bitmap? = null) {
+    fun show(context: Context, title: String, text: String, action: String) {
         if (!allowed(context)) return
         ensureChannel(context)
         val open = PendingIntent.getActivity(
@@ -97,8 +96,6 @@ object Reminders {
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(open)
             .setAutoCancel(true)
-            // Gullu's face beside the words, in the mood of the moment.
-            .apply { if (picture != null) setLargeIcon(picture) }
             .build()
         runCatching { NotificationManagerCompat.from(context).notify(NOTIFICATION, notification) }
     }

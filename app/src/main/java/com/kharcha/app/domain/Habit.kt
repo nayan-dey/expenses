@@ -6,7 +6,7 @@ import java.time.LocalDate
 
 /*
  * The daily habit, beyond the streak itself (which is in Summaries.kt): the tree's stages,
- * gems, bringing a broken streak back, and the mood of the mascot.
+ * gems, bringing a broken streak back, and the words about today.
  *
  * Nothing here is stored except two things in AppData: the days bought back (`repairedDays`)
  * and the gems used up (`gemsSpent`). Gems EARNED are always counted fresh from the days
@@ -122,49 +122,24 @@ fun AppData.repairOffer(now: Long): Repair? {
 }
 
 // ---------------------------------------------------------------------------
-// The mascot
+// The words about today
 // ---------------------------------------------------------------------------
-
-/** The little money pot that keeps you company. "Gullak" is the Hindi word for a clay piggy bank. */
-const val MASCOT_NAME = "Gullu"
-
-enum class Mood {
-    /** Today is logged. */
-    HAPPY,
-
-    /** Today is logged and the streak just reached a round number. */
-    PARTY,
-
-    /** Nothing logged yet, and there is still plenty of day left. */
-    WAITING,
-
-    /** Nothing logged yet, and it is evening. */
-    WORRIED,
-
-    /** The streak broke. */
-    SAD,
-}
 
 private val MILESTONES = setOf(3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 300, 365)
 
-/** @param hour the hour of the day, 0 to 23 */
-fun moodOf(streak: Streak, hour: Int, repair: Repair?): Mood = when {
-    streak.today && streak.current in MILESTONES -> Mood.PARTY
-    streak.today -> Mood.HAPPY
-    repair != null && streak.current == 0 -> Mood.SAD
-    hour >= 19 -> Mood.WORRIED
-    else -> Mood.WAITING
-}
-
-/** What the mascot says, in one or two short sentences. */
-fun mascotLine(mood: Mood, streak: Streak, repair: Repair?, gems: Int): String = when (mood) {
-    Mood.PARTY -> "${streak.current} days in a row! Look at us go."
-    Mood.HAPPY -> if (streak.current <= 1) "Day one is in. Come back tomorrow and we have a streak." else "Logged. ${streak.current} days and counting. See you tomorrow."
-    Mood.WAITING -> if (streak.current > 0) "Spent anything yet today? Tell me, and your ${streak.current}-day streak lives on." else "Tell me one thing you spent today and we start a streak."
-    Mood.WORRIED -> if (streak.current > 0) "It is getting late. One entry before midnight saves your ${streak.current}-day streak." else "Nothing yet today? Even \"nothing spent\" counts."
-    Mood.SAD -> when {
-        repair == null -> "The streak broke. We start again today."
+/**
+ * One or two short sentences about the streak, for the habit screen: is today logged, is it
+ * getting late, did the streak break.
+ *
+ * @param hour the hour of the day, 0 to 23
+ */
+fun streakLine(streak: Streak, hour: Int, repair: Repair?, gems: Int): String = when {
+    streak.today && streak.current in MILESTONES -> "${streak.current} days in a row. That is a milestone."
+    streak.today -> if (streak.current <= 1) "Day one is in. Come back tomorrow and it is a streak." else "Logged. ${streak.current} days and counting."
+    repair != null && streak.current == 0 -> when {
         gems >= repair.cost -> "Your ${repair.streakBefore}-day streak broke. Bring it back for ${repair.cost} gems."
-        else -> "Your ${repair.streakBefore}-day streak broke. ${repair.cost - gems} more gems would bring it back. Or we start again today."
+        else -> "Your ${repair.streakBefore}-day streak broke. ${repair.cost - gems} more gems would bring it back, or start again today."
     }
+    hour >= 19 -> if (streak.current > 0) "It is getting late. One entry before midnight saves your ${streak.current}-day streak." else "Nothing yet today? Even \"nothing spent\" counts."
+    else -> if (streak.current > 0) "Log anything you spent today and your ${streak.current}-day streak lives on." else "Log one thing you spent today to start a streak."
 }
