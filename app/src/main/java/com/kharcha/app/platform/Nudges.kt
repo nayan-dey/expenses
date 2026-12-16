@@ -9,7 +9,6 @@ import com.kharcha.app.core.util.Money
 import com.kharcha.app.data.between
 import com.kharcha.app.domain.quickLook
 import com.kharcha.app.domain.report
-import com.kharcha.app.domain.MASCOT_NAME
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.LocalTime
@@ -85,7 +84,7 @@ fun nudgeFor(kind: SlotKind, data: AppData, settings: Settings, rates: Rates, no
         SlotKind.MORNING -> {
             val left = look.budget - look.month
             Nudge(
-                title = "Good morning from $MASCOT_NAME",
+                title = "Good morning from Kharcha",
                 text = (if (look.budget > 0L && !settings.sensitive && left >= 0L) "${Money.format(left, currency)} left in this month's budget. " else "") +
                     (if (streak > 0) "Day ${streak + 1} of your streak starts with the first thing you log." else "Log one thing today and a streak begins."),
                 action = Launch.OPEN,
@@ -112,7 +111,7 @@ fun nudgeFor(kind: SlotKind, data: AppData, settings: Settings, rates: Rates, no
         )
         else -> Nudge(
             title = if (streak > 0) "Last call: your $streak-day streak ends at midnight" else "Still time to log today",
-            text = "Add one item, or tick \"nothing spent\". $MASCOT_NAME is waiting.",
+            text = "Add one item, or tick \"nothing spent\".",
             action = Launch.HABIT,
         )
     }
