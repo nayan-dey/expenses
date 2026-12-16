@@ -63,7 +63,7 @@ fun AccountScreen() {
             )
             signedIn == null -> EmptyState(
                 title = "Not signed in",
-                text = "Kharcha works without an account. A Google sign-in is only needed for a Mandli, a group that shares expenses between phones. Your own sheets are never uploaded.",
+                text = "Kharcha works without an account. A Google sign-in is only needed for a group, a group that shares expenses between phones. Your own sheets are never uploaded.",
                 icon = Ic.person,
                 action = { SignInButton() },
             )
@@ -86,21 +86,21 @@ fun AccountScreen() {
                         0, 1, "Your UPI address",
                         icon = Ic.payments,
                         iconColor = Color(0xFF2FA866),
-                        subtitle = "Shown to the people in your Mandlis, so they can pay you back in one tap",
+                        subtitle = "Shown to the people in your groups, so they can pay you back in one tap",
                         value = settings.myUpi.ifBlank { "Not set" },
                         onClick = { editUpi = true },
                     )
                 }
-                Foot("What the cloud holds about you: your name and email from Google, the Mandlis you are in, their expenses, and this UPI address if you set one. Your own sheets, categories and backups are not there.")
+                Foot("What the cloud holds about you: your name and email from Google, the groups you are in, their expenses, and this UPI address if you set one. Your own sheets, categories and backups are not there.")
 
                 SectionHeader("Sign-in")
                 KGroup {
-                    SettingRow(0, 2, "Sign out", icon = Ic.logout, iconColor = Color(0xFF8E8E93), subtitle = "Your Mandlis stay, and come back when you sign in again", onClick = { confirmOut = true })
+                    SettingRow(0, 2, "Sign out", icon = Ic.logout, iconColor = Color(0xFF8E8E93), subtitle = "Your groups stay, and come back when you sign in again", onClick = { confirmOut = true })
                     SettingRow(
                         1, 2, if (deleting) "Deleting" else "Delete my account",
                         icon = Ic.delete_forever,
                         iconColor = Color(0xFFEF5350),
-                        subtitle = "Leaves every Mandli and removes the sign-in for good",
+                        subtitle = "Leaves every group and removes the sign-in for good",
                         onClick = { if (!deleting) confirmDelete = true },
                     )
                 }
@@ -126,7 +126,7 @@ fun AccountScreen() {
     if (confirmOut) {
         ConfirmDialog(
             title = "Sign out?",
-            text = "Mandli is put away until you sign in again. Nothing is deleted.",
+            text = "Your groups are put away until you sign in again. Nothing is deleted.",
             confirm = "Sign out",
             onConfirm = {
                 cloud.signOut()
@@ -138,7 +138,7 @@ fun AccountScreen() {
     if (confirmDelete) {
         ConfirmDialog(
             title = "Delete your account?",
-            text = "You leave every Mandli and your name there becomes \"Former member\". Expenses you added stay, because they are the other members' records too. This cannot be undone.",
+            text = "You leave every group and your name there becomes \"Former member\". Expenses you added stay, because they are the other members' records too. This cannot be undone.",
             confirm = "Delete",
             danger = true,
             onConfirm = {

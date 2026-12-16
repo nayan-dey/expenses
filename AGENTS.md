@@ -148,7 +148,7 @@ every button having been pressed. Nothing has been tried on a real phone by an a
 | Receipt scanning that fills in the form | Not started (see section 10) |
 | Intro pages on first start (three pages, "Skip"), then "Continue with Google" or "Skip for now", then the first-sheet form | Written |
 | Google sign-in (only for Mandli), account screen: UPI address to share, sign out, delete the account | Written, never run by anybody signed in (the robot cannot sign in) |
-| Mandli: a group that shares expenses across phones. Create, join by six-letter code or QR scan, invite sheet with QR | Written, never run |
+| Mandli: a group that shares expenses across phones. Create, join by six-letter code or QR scan, invite sheet with QR, and the QR with the code on the group's own page | Written; the owner has made one and added expenses on his phone |
 | Mandli expenses: who paid, split between any of the members equally or by typed amounts, edit, delete with undo | Written, never run; the sums are covered by `MandliTest` |
 | Mandli: who pays whom in the fewest payments, mark as paid, pay by UPI, remind, share the month as a message | Written, never run; the sums are covered by `MandliTest` |
 | Mandli works with no network (kept on the phone, sent later, marked "waiting to send") | Written, never run |
@@ -180,6 +180,10 @@ Do not reopen these unless the owner does.
   a cloud database (Firebase, chosen over Convex, Supabase and PocketBase because it keeps working
   offline by itself). The sign-in is offered at first start with a "Skip", and asked for again only
   when Mandli is opened. Nothing outside `data/Cloud.kt` and `ui/mandli/` may depend on it.
+- **On screen the feature is called "Groups"**, not Mandli (owner's choice of 2026-12-16, so new
+  users understand it at once). Every text a person reads says group or Groups, including the
+  privacy policy and the Play listing. The code, the files, the database (`mandlis`) and this guide
+  keep the name Mandli: do not rename them.
 - **Everything is unlocked.** Features the iOS app sells as "Pro" are simply part of the app.
   There are no purchases and no locked features.
 - **A backup made by any older version must open in every newer one.** There is no account and
@@ -579,6 +583,7 @@ Remove each one when it is answered, and record the answer in the right section.
 
 Newest first. One line per change to this file.
 
+- 2026-12-16: Mandli is called "Groups" on screen; the QR and code are on the group's page.
 - 2026-12-16: Gullu the mascot removed everywhere (home, habit screen, intro, widgets,
   notifications); the week bars and the category ring moved up under the total. Sections 3 to 6.
 - 2026-12-15: only the person who added a Mandli entry can change or delete it (`firestore.rules`,

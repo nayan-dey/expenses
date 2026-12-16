@@ -327,7 +327,7 @@ class WalkthroughTest {
 
         // ---- settings ----
         step("37b mandli, not signed in") {
-            openSettings(); scrollAndTap("Mandli"); pause(1800); shot("37b-mandli")
+            openSettings(); scrollAndTap("Groups"); pause(1800); shot("37b-groups")
             device.pressBack(); pause(900)
             openSettings(); scrollAndTap("Account"); pause(1500); shot("37c-account")
         }

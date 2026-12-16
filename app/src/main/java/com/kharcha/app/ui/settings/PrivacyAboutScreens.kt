@@ -93,8 +93,8 @@ fun PrivacyScreen() {
         }
         Foot("This downloads a list of rates and sends nothing about you or your money. You can switch it off and type rates in by hand.")
 
-        SectionHeader("Mandli and sign-in")
-        Foot("Your own sheets, categories, pictures and backups stay on this phone and are never uploaded. The one online part is Mandli, the groups that share expenses: if you sign in with Google and use one, your name, your email, the Mandli's expenses and the UPI address you choose to share are kept on Google's servers so the other members can see them. Without a sign-in, none of that exists. You can delete the account under Settings, Account.")
+        SectionHeader("Groups and sign-in")
+        Foot("Your own sheets, categories, pictures and backups stay on this phone and are never uploaded. The one online part is groups that share expenses: if you sign in with Google and use one, your name, your email, the group's expenses and the UPI address you choose to share are kept on Google's servers so the other members can see them. Without a sign-in, none of that exists. You can delete the account under Settings, Account.")
     }
 }
 
@@ -120,7 +120,7 @@ fun AboutScreen() {
             }
         }
         Text(
-            "Kharcha means \"expense\". It is a private money tracker: sheets, categories, any currency, repeats, pictures, stats and trends. Your own records are stored in three small files on this phone. Only a Mandli, a group you choose to share, is kept online.",
+            "Kharcha means \"expense\". It is a private money tracker: sheets, categories, any currency, repeats, pictures, stats and trends. Your own records are stored in three small files on this phone. Only a group, a group you choose to share, is kept online.",
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(horizontal = 22.dp, vertical = 6.dp),
         )
