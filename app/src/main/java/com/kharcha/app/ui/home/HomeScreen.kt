@@ -58,6 +58,7 @@ import com.kharcha.app.domain.sortedSheets
 import com.kharcha.app.ui.components.ActionDock
 import com.kharcha.app.ui.components.Banner
 import com.kharcha.app.ui.components.Btn
+import com.kharcha.app.ui.onboarding.TourSheet
 import com.kharcha.app.ui.components.BtnSize
 import com.kharcha.app.ui.components.BtnStyle
 import com.kharcha.app.ui.components.CardKind
@@ -512,6 +513,11 @@ fun HomeScreen() {
             )
             IconBtn(Ic.group, "Friends", { nav.go(PeopleRoute) })
         }
+    }
+
+    // The tour, once, the first time home is shown with a sheet on it.
+    if (!settings.tourSeen && sheets.isNotEmpty()) {
+        TourSheet(onDone = { app.settings.update { it.copy(tourSeen = true) } })
     }
 
     if (sortOpen) {
