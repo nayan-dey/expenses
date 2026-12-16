@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kharcha.app.core.model.Mandli
@@ -64,6 +65,7 @@ import com.kharcha.app.ui.components.HeroAmount
 import com.kharcha.app.ui.components.HeroCard
 import com.kharcha.app.ui.components.IconBtn
 import com.kharcha.app.ui.components.IconBtnStyle
+import com.kharcha.app.ui.components.KCard
 import com.kharcha.app.ui.components.KField
 import com.kharcha.app.ui.components.KGroup
 import com.kharcha.app.ui.components.KMenu
@@ -149,26 +151,26 @@ fun MandliListScreen() {
     ScreenColumn {
         AppBar(
             onBack = { nav.back() },
-            title = "Mandli",
+            title = "Groups",
             subtitle = user?.name.orEmpty(),
             actions = { if (cloud.available) IconBtn(Ic.person, "Account", { nav.go(AccountRoute) }) },
         )
         val list = mandlis
         when {
             !cloud.available -> EmptyState(
-                title = "Mandli is not switched on yet",
+                title = "Groups are not switched on yet",
                 text = "This build of Kharcha was made without a cloud project, so shared groups cannot work in it. Everything else works as always.",
                 icon = Ic.cloud_off,
             )
             user == null -> EmptyState(
-                title = "Sign in to use Mandli",
-                text = "A Mandli is a group that shares expenses: flatmates, a trip, a team lunch. It is shared between phones, so it lives online and needs to know who is who. Your own sheets stay on this phone and are never uploaded.",
+                title = "Sign in to use groups",
+                text = "A group is a group that shares expenses: flatmates, a trip, a team lunch. It is shared between phones, so it lives online and needs to know who is who. Your own sheets stay on this phone and are never uploaded.",
                 icon = Ic.groups,
                 action = { SignInButton() },
             )
-            list == null -> Foot("Looking for your Mandlis.")
+            list == null -> Foot("Looking for your groups.")
             list.isEmpty() -> EmptyState(
-                title = "Start your first Mandli",
+                title = "Start your first group",
                 text = "Make one for your flat or your trip and invite the others with a code or a QR. Everyone adds what they paid, and Kharcha works out who pays whom.",
                 icon = Ic.groups,
                 action = {
@@ -195,14 +197,14 @@ fun MandliListScreen() {
                     Btn("Create", { creating = true }, icon = Ic.add, size = BtnSize.SM)
                     Btn("Join", { joining = true }, icon = Ic.qr_code_scanner, style = BtnStyle.TONAL, size = BtnSize.SM)
                 }
-                Foot("A Mandli is online so every member sees the same list. An expense added with no network is kept on this phone and sent when the network is back.")
+                Foot("A group is online so every member sees the same list. An expense added with no network is kept on this phone and sent when the network is back.")
             }
         }
     }
 
     if (creating) {
         PromptDialog(
-            title = "New Mandli",
+            title = "New group",
             label = "Name",
             initial = "",
             kind = FieldKind.NAME,
@@ -251,10 +253,10 @@ private fun JoinDialog(onJoined: (String) -> Unit, onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Join a Mandli") },
+        title = { Text("Join a group") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Ask someone in the Mandli for its code, or scan the QR on their phone.")
+                Text("Ask someone in the group for its code, or scan the QR on their phone.")
                 KField(code, { code = Qr.clean(it) }, "Code", error = problem, supporting = "Six letters and digits", last = true)
                 Btn(
                     "Scan a QR code",
@@ -263,7 +265,7 @@ private fun JoinDialog(onJoined: (String) -> Unit, onDismiss: () -> Unit) {
                             context,
                             onCode = { scanned ->
                                 code = Qr.codeFrom(scanned)
-                                if (code.length == Qr.CODE_LENGTH) join(code) else problem = "That QR is not a Mandli invitation."
+                                if (code.length == Qr.CODE_LENGTH) join(code) else problem = "That QR is not a group invitation."
                             },
                             onProblem = { problem = it },
                         )
@@ -281,16 +283,16 @@ private fun JoinDialog(onJoined: (String) -> Unit, onDismiss: () -> Unit) {
 
 /** A QR code drawn square by square. It always sits on white, in both themes, so cameras can read it. */
 @Composable
-private fun QrPicture(text: String, modifier: Modifier = Modifier) {
+private fun QrPicture(text: String, modifier: Modifier = Modifier, side: Dp = 208.dp) {
     val squares = remember(text) { Qr.squares(text) }
     Box(
         modifier
             .clip(MaterialTheme.shapes.medium)
             .background(Color.White)
             .padding(10.dp)
-            .semantics { contentDescription = "QR code to join this Mandli" },
+            .semantics { contentDescription = "QR code to join this group" },
     ) {
-        Canvas(Modifier.size(208.dp)) {
+        Canvas(Modifier.size(side)) {
             val grid = squares ?: return@Canvas
             val cell = size.minDimension / grid.size
             grid.forEachIndexed { y, row ->
@@ -298,6 +300,36 @@ private fun QrPicture(text: String, modifier: Modifier = Modifier) {
                     // A hair bigger than the cell, so no white lines show between squares.
                     if (dark) drawRect(Color.Black, topLeft = Offset(x * cell, y * cell), size = Size(cell + 0.5f, cell + 0.5f))
                 }
+            }
+        }
+    }
+}
+
+/** The message that goes to a chat app when somebody is invited. */
+private fun inviteMessage(mandli: Mandli): String =
+    "Join our group \"${mandli.name}\" on Kharcha to share expenses.\n\nCode: ${mandli.code}\n\nGet the app: https://github.com/nayan-dey/expenses/releases/latest/download/kharcha.apk\nThen open Groups, tap Join and type the code."
+
+/**
+ * The QR and the code, on the group's own page: a flatmate standing next to you can scan it
+ * straight off the screen, without anybody opening the invite sheet first.
+ */
+@Composable
+private fun InviteCard(mandli: Mandli, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    KCard(modifier.fillMaxWidth(), padding = 16.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            QrPicture(Qr.inviteLink(mandli.code), side = 116.dp)
+            Column(Modifier.weight(1f)) {
+                Eyebrow("Code")
+                Text(mandli.code.chunked(3).joinToString(" "), style = MaterialTheme.typography.headlineSmall, maxLines = 1)
+                Gap(4.dp)
+                Text(
+                    "In Kharcha they open Groups, tap Join, and scan this or type the code.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Gap(8.dp)
+                Btn("Send", { shareText(context, inviteMessage(mandli), "Invite to ${mandli.name}") }, icon = Ic.share, style = BtnStyle.TONAL, size = BtnSize.SM)
             }
         }
     }
@@ -320,7 +352,7 @@ private fun InviteSheet(mandli: Mandli, onDismiss: () -> Unit) {
             Text(mandli.code.chunked(3).joinToString(" "), style = MaterialTheme.typography.displaySmall)
             Gap(8.dp)
             Text(
-                "In Kharcha they open Mandli, tap Join, and scan this or type the code.",
+                "In Kharcha they open Groups, tap Join, and scan this or type the code.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -329,11 +361,7 @@ private fun InviteSheet(mandli: Mandli, onDismiss: () -> Unit) {
             Btn(
                 "Send the invitation",
                 {
-                    shareText(
-                        context,
-                        "Join our Mandli \"${mandli.name}\" on Kharcha to share expenses.\n\nCode: ${mandli.code}\n\nGet the app: https://github.com/nayan-dey/expenses/releases/latest/download/kharcha.apk\nThen open Mandli, tap Join and type the code.",
-                        "Invite to ${mandli.name}",
-                    )
+                    shareText(context, inviteMessage(mandli), "Invite to ${mandli.name}")
                 },
                 icon = Ic.share,
             )
@@ -378,7 +406,7 @@ private fun TransferSheet(mandli: Mandli, transfer: Transfer, me: String, onPaid
                     {
                         shareText(
                             context,
-                            "Hi ${mandli.nameOf(transfer.from)}, a reminder from our Mandli \"${mandli.name}\": you owe me ${shown(transfer.amount, mandli.currency, hidden)}. Thanks!",
+                            "Hi ${mandli.nameOf(transfer.from)}, a reminder from our group \"${mandli.name}\": you owe me ${shown(transfer.amount, mandli.currency, hidden)}. Thanks!",
                             "Remind ${mandli.nameOf(transfer.from)}",
                         )
                     },
@@ -398,7 +426,7 @@ private fun TransferSheet(mandli: Mandli, transfer: Transfer, me: String, onPaid
                 style = if (transfer.from == me || transfer.to == me) BtnStyle.FILLED else BtnStyle.TONAL,
             )
             Text(
-                "\"Mark as paid\" writes the payment into the Mandli for everyone. Kharcha cannot see whether money really moved, so tap it only once it has.",
+                "\"Mark as paid\" writes the payment into the group for everyone. Kharcha cannot see whether money really moved, so tap it only once it has.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -447,8 +475,8 @@ fun MandliScreen(key: MandliRoute) {
     }
     if (mandli == null || me == null) {
         ScreenColumn {
-            AppBar(onBack = { nav.back() }, title = "Mandli")
-            Foot("Opening the Mandli.")
+            AppBar(onBack = { nav.back() }, title = "Group")
+            Foot("Opening the group.")
         }
         return
     }
@@ -479,7 +507,7 @@ fun MandliScreen(key: MandliRoute) {
                             menu = false
                             renaming = true
                         })
-                        MenuItem("Leave this Mandli", Ic.logout, {
+                        MenuItem("Leave this group", Ic.logout, {
                             menu = false
                             leaving = true
                         }, danger = true)
@@ -564,6 +592,9 @@ fun MandliScreen(key: MandliRoute) {
             }
         }
 
+        SectionHeader("Invite")
+        InviteCard(mandli, Modifier.padding(horizontal = 16.dp))
+
         SectionHeader("Expenses · ${entries.size}")
         if (loaded == null) {
             Foot("Loading.")
@@ -633,7 +664,7 @@ fun MandliScreen(key: MandliRoute) {
     if (payment != null) {
         ConfirmDialog(
             title = "Remove this payment?",
-            text = "It disappears for everyone in the Mandli, and the balance it settled comes back.",
+            text = "It disappears for everyone in the group, and the balance it settled comes back.",
             confirm = "Remove",
             danger = true,
             onConfirm = {
@@ -645,7 +676,7 @@ fun MandliScreen(key: MandliRoute) {
     }
     if (renaming) {
         PromptDialog(
-            title = "Rename the Mandli",
+            title = "Rename the group",
             label = "Name",
             initial = mandli.name,
             kind = FieldKind.NAME,
@@ -657,9 +688,9 @@ fun MandliScreen(key: MandliRoute) {
         ConfirmDialog(
             title = "Leave ${mandli.name}?",
             text = if (mine == 0L) {
-                "It leaves your list. The others keep the Mandli, and your name stays on the expenses you were part of."
+                "It leaves your list. The others keep the group, and your name stays on the expenses you were part of."
             } else {
-                "You are not square yet: ${if (mine > 0L) "the group owes you" else "you owe the group"} ${shown(kotlin.math.abs(mine), code, hidden)}. The others keep the Mandli and that balance stays in it."
+                "You are not square yet: ${if (mine > 0L) "the group owes you" else "you owe the group"} ${shown(kotlin.math.abs(mine), code, hidden)}. The others keep the group and that balance stays in it."
             },
             confirm = "Leave",
             danger = true,

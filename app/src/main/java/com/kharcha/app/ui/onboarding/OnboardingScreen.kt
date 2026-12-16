@@ -137,7 +137,7 @@ private fun SetupStep() {
         )
         Gap(28.dp)
 
-        Promise(Ic.phone_android, MaterialShapes.Cookie9Sided, "Stays on this phone", "Your own sheets are never uploaded. Only a Mandli you join is shared.")
+        Promise(Ic.phone_android, MaterialShapes.Cookie9Sided, "Stays on this phone", "Your own sheets are never uploaded. Only a group you join is shared.")
         Promise(Ic.workspace_premium, MaterialShapes.Sunny, "Everything is unlocked", "Unlimited sheets, repeats, pictures, stats, export. Nothing to buy.")
         Promise(Ic.currency_exchange, MaterialShapes.Clover4Leaf, "Any currency", "Each sheet has its own, and items in other currencies are converted.")
         Gap(22.dp)

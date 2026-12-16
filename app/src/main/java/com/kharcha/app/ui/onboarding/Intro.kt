@@ -54,7 +54,7 @@ private data class Intro(val title: String, val text: String)
 
 private val intros = listOf(
     Intro("Know where your money goes", "Write down what you spend in a few seconds. Kharcha shows you the month in pictures, so the leaks are easy to see."),
-    Intro("Share the house bills", "Make a Mandli with your flatmates or friends. Everyone adds what they paid, and Kharcha works out who pays whom."),
+    Intro("Share the house bills", "Make a group with your flatmates or friends. Everyone adds what they paid, and Kharcha works out who pays whom."),
     Intro("Build the habit", "Log something every day and your streak grows into a tree. Small habit, big difference."),
 )
 
@@ -158,7 +158,7 @@ fun AccountPage(onDone: () -> Unit) {
             Text("Sign in, or don't", style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
             Gap(12.dp)
             Text(
-                "Your own sheets stay on this phone either way and are never uploaded. A Google sign-in is only needed for a Mandli, because a group shared between phones has to live online.",
+                "Your own sheets stay on this phone either way and are never uploaded. A Google sign-in is only needed for a group, because a group shared between phones has to live online.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = scheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -189,6 +189,6 @@ fun AccountPage(onDone: () -> Unit) {
         Gap(8.dp)
         Btn("Skip for now", onDone, style = BtnStyle.TEXT)
         Gap(4.dp)
-        Text("You can sign in later from Mandli.", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+        Text("You can sign in later from Groups.", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
     }
 }

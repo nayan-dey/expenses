@@ -234,7 +234,7 @@ fun MandliEntryScreen(key: MandliEntryRoute) {
         }
         Gap(10.dp)
         Btn(
-            if (existing == null) "Add to the Mandli" else "Save",
+            if (existing == null) "Add to the group" else "Save",
             { save() },
             modifier = Modifier
                 .padding(horizontal = 16.dp),
