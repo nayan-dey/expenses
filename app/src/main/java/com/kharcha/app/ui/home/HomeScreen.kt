@@ -332,7 +332,7 @@ fun HomeScreen() {
                                 }
                             }
                         }
-                        // Mandli: the group that shares expenses. One tap from home, signed in or not.
+                        // Groups ("Mandli" in the code): a group that shares expenses. One tap from home, signed in or not.
                         KCard(
                             Modifier
                                 .fillMaxWidth()
@@ -343,7 +343,7 @@ fun HomeScreen() {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 IconTile(Ic.groups, scheme.tertiary, size = 44.dp)
                                 Column(Modifier.weight(1f)) {
-                                    Eyebrow("Mandli")
+                                    Eyebrow("Groups")
                                     Text(
                                         when {
                                             mandlis.isNullOrEmpty() -> "Share the house bills"

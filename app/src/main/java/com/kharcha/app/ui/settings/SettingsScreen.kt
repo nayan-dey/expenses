@@ -105,7 +105,7 @@ fun SettingsScreen() {
 
         KGroup {
             SettingRow(0, 5, "Friends", icon = Ic.group, iconColor = Color(0xFFEC4A63), subtitle = "Split bills, who owes whom", onClick = { nav.go(PeopleRoute) })
-            SettingRow(1, 5, "Mandli", icon = Ic.groups, iconColor = Color(0xFFF59B42), subtitle = "Share expenses with flatmates or a trip, across phones", onClick = { nav.go(MandliListRoute) })
+            SettingRow(1, 5, "Groups", icon = Ic.groups, iconColor = Color(0xFFF59B42), subtitle = "Share expenses with flatmates or a trip, across phones", onClick = { nav.go(MandliListRoute) })
             SettingRow(2, 5, "Insights", icon = Ic.insights, iconColor = Color(0xFF7E57C2), subtitle = "Where you could save", onClick = { nav.go(InsightsRoute) })
             SettingRow(3, 5, "Habit and goals", icon = Ic.savings, iconColor = Color(0xFF2FA866), subtitle = "Your streak, your tree, saving and investing goals", onClick = { nav.go(HabitRoute) })
             SettingRow(
@@ -146,7 +146,7 @@ fun SettingsScreen() {
 
         KGroup {
             SettingRow(0, 3, "Privacy", icon = Ic.lock, iconColor = Color(0xFFC63FE8), value = if (settings.appLock) "Locked" else null, onClick = { nav.go(PrivacyRoute) })
-            SettingRow(1, 3, "Account", icon = Ic.person, iconColor = Color(0xFF3F8EF5), subtitle = "The Google sign-in used for Mandli", onClick = { nav.go(AccountRoute) })
+            SettingRow(1, 3, "Account", icon = Ic.person, iconColor = Color(0xFF3F8EF5), subtitle = "The Google sign-in used for groups", onClick = { nav.go(AccountRoute) })
             SwitchRow(
                 2, 3, "Sensitive mode", settings.sensitive, { on -> setSensitive(app, context, messenger, hide = on) },
                 icon = Ic.visibility_off,

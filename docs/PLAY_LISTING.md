@@ -14,7 +14,7 @@ phone), fix the answer here and in Play Console in the same change.
 
 ```
 Kharcha is a money tracker that keeps your own records on your phone. There is no sign-up, no ads
-and nothing to buy. Sign in with Google only if you want a Mandli, a group that shares expenses.
+and nothing to buy. Sign in with Google only if you want a group, a group that shares expenses.
 
 WRITE IT DOWN FAST
 • Expenses, income and transfers, typed on a keypad that also adds, subtracts, multiplies and divides
@@ -50,7 +50,7 @@ YOURS
 • Back up everything to one file, export and import CSV, share a sheet with another phone
 
 Your own sheets never leave your phone unless you share them yourself. Kharcha goes online only
-to download currency exchange rates, which you can switch off, and for Mandli if you use it.
+to download currency exchange rates, which you can switch off, and for groups if you use them.
 ```
 
 ## App content (the "Set up your app" tasks)
@@ -58,7 +58,7 @@ to download currency exchange rates, which you can switch off, and for Mandli if
 | Task | Answer |
 |---|---|
 | Privacy policy | The web address of the page with the text below |
-| App access | All or some functionality is restricted: Mandli needs a Google sign-in. Give Google's reviewers a test Google account, or say that any Google account works |
+| App access | All or some functionality is restricted: groups need a Google sign-in. Give Google's reviewers a test Google account, or say that any Google account works |
 | Ads | No, the app does not contain ads |
 | Content rating | Category: Utility, productivity, communication or other. Answer No to every question (no violence, no user-to-user communication, no purchases, no location sharing). Expected rating: Everyone / 3+ |
 | Target audience | 18 and over (it is a finance tool; not aimed at children) |
@@ -71,7 +71,7 @@ to download currency exchange rates, which you can switch off, and for Mandli if
 
 ### Data safety
 
-- Does the app collect or share any of the required user data types? **Yes** (since Mandli; it was
+- Does the app collect or share any of the required user data types? **Yes** (since groups were added; it was
   "No" before).
 - Is all of it encrypted in transit? **Yes.** Can users ask for their data to be deleted? **Yes**:
   in the app under Settings, Account, Delete my account, and through the link
@@ -81,10 +81,10 @@ to download currency exchange rates, which you can switch off, and for Mandli if
 
   | Data type | What it is |
   |---|---|
-  | Personal info: Name | The Google account's name, shown to the members of your Mandlis |
+  | Personal info: Name | The Google account's name, shown to the members of your groups |
   | Personal info: Email address | Kept with the sign-in; not shown to other members |
   | Personal info: User IDs | The sign-in's id |
-  | Financial info: Other financial info | Expenses and payments written in a Mandli, and the UPI address if the user shares one |
+  | Financial info: Other financial info | Expenses and payments written in a group, and the UPI address if the user shares one |
 
 - Not collected: location, contacts, photos, messages, device ids, purchase history, anything from
   the user's own sheets. No analytics, no crash reporting, no ads.
@@ -94,7 +94,7 @@ to download currency exchange rates, which you can switch off, and for Mandli if
 
 | Permission | Why |
 |---|---|
-| Internet | Download currency exchange rates (can be switched off), and Mandli for people who sign in |
+| Internet | Download currency exchange rates (can be switched off), and groups for people who sign in |
 | Notifications | The optional reminders through the day |
 | Run at start-up | Set the reminder alarm again after the phone restarts |
 | Biometric | Show Android's own unlock sheet for the app lock. The app never sees a fingerprint |
@@ -109,8 +109,8 @@ Last updated: 15 December 2026
 Kharcha is made by Yume Labs. This page says what the app does with your information.
 
 Short version: your own records stay on your phone and we never receive them. There is one
-optional online part, Mandli, for groups that share expenses. It needs a Google sign-in, and what
-you put in a Mandli is stored online so its other members can see it.
+optional online part: groups that share expenses. It needs a Google sign-in, and what
+you put in a group is stored online so its other members can see it.
 
 What the app stores on your phone
 
@@ -118,20 +118,20 @@ Everything you enter for yourself (items, amounts, notes, sheets, categories, fr
 receipt pictures and settings) is saved in the app's own storage on your phone. Nobody else can
 read it, and it is never sent to us or to anybody else.
 
-Mandli and the Google sign-in (optional)
+Groups and the Google sign-in (optional)
 
 You can use Kharcha without ever signing in. If you choose "Continue with Google", the app
 receives your name and email address from Google and an id for your account. If you then make or
-join a Mandli (a group that shares expenses), these are stored on Google's Firebase servers:
+join a group that shares expenses, these are stored on Google's Firebase servers:
 
 - your name, and the UPI address if you choose to share one, which the other members of your
-  Mandlis can see;
+  groups can see;
 - your email address, which is kept with the sign-in and is not shown to other members;
-- the Mandlis you are in and every expense and payment written in them (amount, note, date, who
-  paid, who it was split between), which all members of that Mandli can see.
+- the groups you are in and every expense and payment written in them (amount, note, date, who
+  paid, who it was split between), which all members of that group can see.
 
-This is used only to make Mandli work. It is not used for advertising, it is not sold, and it is
-not shared with anybody outside the Mandli. It is sent over an encrypted connection. Scanning a QR
+This is used only to make groups work. It is not used for advertising, it is not sold, and it is
+not shared with anybody outside the group. It is sent over an encrypted connection. Scanning a QR
 code to join uses the scanner built into Google Play services.
 
 What else the app sends
@@ -162,9 +162,9 @@ What is on your phone: use Settings, Backup, Erase everything, or uninstall the 
 
 Deleting your account
 
-In the app: Settings, Account, Delete my account. You leave every Mandli, your name there is
+In the app: Settings, Account, Delete my account. You leave every group, your name there is
 replaced by "Former member", your UPI address is removed and the sign-in is deleted. Expenses you
-added to a Mandli stay, because they are the other members' records too, but they no longer carry
+added to a group stay, because they are the other members' records too, but they no longer carry
 your name. If you cannot open the app, ask us at the contact below and we will delete the account
 for you.
 

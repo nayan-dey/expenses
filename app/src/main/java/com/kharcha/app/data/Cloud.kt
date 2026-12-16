@@ -234,7 +234,7 @@ class Cloud(context: Context, private val scope: CoroutineScope, private val now
             ),
         )
         batch.set(store.collection("invites").document(code), mapOf("mandli" to mandli.id, "createdBy" to me.uid))
-        batch.commit().addOnFailureListener { problemFlow.tryEmit("The Mandli could not be saved. Try making it again.") }
+        batch.commit().addOnFailureListener { problemFlow.tryEmit("The group could not be saved. Try making it again.") }
         return mandli.id
     }
 
@@ -249,7 +249,7 @@ class Cloud(context: Context, private val scope: CoroutineScope, private val now
             // Null means the 15 seconds ran out: the server never answered.
             val id = withTimeoutOrNull(15_000L) {
                 val invite = store.collection("invites").document(code).get().await()
-                val found = invite.getString("mandli") ?: throw IllegalArgumentException("No Mandli has that code. Check it and try again.")
+                val found = invite.getString("mandli") ?: throw IllegalArgumentException("No group has that code. Check it and try again.")
                 store.collection("mandlis").document(found).update(
                     mapOf(
                         "memberIds" to FieldValue.arrayUnion(me.uid),
@@ -276,7 +276,7 @@ class Cloud(context: Context, private val scope: CoroutineScope, private val now
     fun leave(mandliId: String) {
         val uid = userState.value?.uid ?: return
         db?.collection("mandlis")?.document(mandliId)?.update("memberIds", FieldValue.arrayRemove(uid))
-            ?.addOnFailureListener { problemFlow.tryEmit("Could not leave the Mandli. Try again.") }
+            ?.addOnFailureListener { problemFlow.tryEmit("Could not leave the group. Try again.") }
     }
 
     /** Puts your UPI address (or takes it away, with an empty text) in every Mandli you are in. */
@@ -327,7 +327,7 @@ class Cloud(context: Context, private val scope: CoroutineScope, private val now
                 "editedAt" to now(),
                 "deleted" to false,
             ),
-        ).addOnFailureListener { problemFlow.tryEmit("That could not be saved to the Mandli.") }
+        ).addOnFailureListener { problemFlow.tryEmit("That could not be saved to the group.") }
         return document.id
     }
 
@@ -335,7 +335,7 @@ class Cloud(context: Context, private val scope: CoroutineScope, private val now
     fun setDeleted(mandliId: String, entryId: String, deleted: Boolean) {
         db?.collection("mandlis")?.document(mandliId)?.collection("entries")?.document(entryId)
             ?.update("deleted", deleted, "editedAt", now())
-            ?.addOnFailureListener { problemFlow.tryEmit("That could not be changed in the Mandli.") }
+            ?.addOnFailureListener { problemFlow.tryEmit("That could not be changed in the group.") }
     }
 
     // ---------------------------------------------------------------------------------------
@@ -351,7 +351,7 @@ class Cloud(context: Context, private val scope: CoroutineScope, private val now
         }
         Mandli(
             id = document.id,
-            name = document.getString("name").orEmpty().ifBlank { "Mandli" },
+            name = document.getString("name").orEmpty().ifBlank { "Group" },
             currency = document.getString("currency")?.takeIf { it.isNotBlank() } ?: "INR",
             code = document.getString("code").orEmpty(),
             members = ids.map { member(it) },
